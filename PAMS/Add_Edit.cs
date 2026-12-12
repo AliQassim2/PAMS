@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -52,13 +53,13 @@ namespace PAMS
             {
                 button1.Text = "اضافة";
                 this.Text = "اضافة بيانات";
-                this.Icon = new Icon(@"Resources\add.ico");
+                SetIconIfExists("add.ico");
 
             }
             else             {
                 button1.Text = "تعديل";
                 this.Text = "تعديل بيانات";
-                this.Icon = new Icon(@"Resources\edit.ico");
+                SetIconIfExists("edit.ico");
             }
             switch (Table)
             {
@@ -103,6 +104,23 @@ namespace PAMS
         }
             
         
+        // Resolve icons next to the exe (not the working directory) and don't crash if one is missing.
+        private void SetIconIfExists(string fileName)
+        {
+            string path = Path.Combine(AppContext.BaseDirectory, "Resources", fileName);
+            if (File.Exists(path))
+                this.Icon = new Icon(path);
+        }
+
+        private bool ProjectNameIsValid()
+        {
+            string message = Validation.Validate(textBox1.Text, "اسم المشروع", 1, 100, false, false, true, false);
+            if (message == string.Empty)
+                return true;
+            MessageBox.Show(message, "خطأ ادخال البيانات", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return false;
+        }
+
         private void Users()
         {
             textBox4.Visible = false;
@@ -228,6 +246,8 @@ namespace PAMS
         }
         private void AddProject()
         {
+            if (!ProjectNameIsValid())
+                return;
             ProjectModel project = new ProjectModel
             (
                 string.Empty,
@@ -249,6 +269,8 @@ namespace PAMS
         }
         private void EditProject()
         {
+            if (!ProjectNameIsValid())
+                return;
            ProjectModel project = new ProjectModel
             (
                 ID,

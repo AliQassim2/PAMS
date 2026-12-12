@@ -3,27 +3,33 @@ using Microsoft.Data.SqlClient;
 
 namespace PAMS.environment
 {
+    /// <summary>
+    /// Thin ADO.NET helper. Every value that comes from the user MUST be passed as a parameter
+    /// (e.g. DB.Execute("EXEC DeleteReceipt @id", ("@id", id))), never concatenated into the SQL text.
+    /// </summary>
     static internal class DB
     {
-        private static readonly string ServerName = AppConfig.ServerName;
-        private static readonly string DatabaseName = AppConfig.DatabaseName;
-
-        public static readonly string ConnectionString =
-            $@"Data Source={ServerName};Initial Catalog={DatabaseName};Integrated Security=True;TrustServerCertificate=True";
+        public static string ConnectionString => AppConfig.ConnectionString;
 
         private static SqlConnection GetConnection()
         {
             return new SqlConnection(ConnectionString);
         }
 
+        private static SqlCommand BuildCommand(string query, SqlConnection conn, (string Name, object? Value)[] parameters)
+        {
+            var cmd = new SqlCommand(query, conn);
+            foreach (var (name, value) in parameters)
+                cmd.Parameters.AddWithValue(name, value ?? DBNull.Value);
+            return cmd;
+        }
+
         public static void TestConnection()
         {
             try
             {
-                using (SqlConnection conn = GetConnection())
-                {
-                    conn.Open();
-                }
+                using SqlConnection conn = GetConnection();
+                conn.Open();
             }
             catch (SqlException ex)
             {
@@ -33,23 +39,16 @@ namespace PAMS.environment
             }
         }
 
-     
-        public static DataTable? LoadData(string query)
+        public static DataTable? LoadData(string query, params (string Name, object? Value)[] parameters)
         {
             try
             {
-                using (SqlConnection conn = GetConnection())
-                {
-                    using (SqlCommand cmd = new SqlCommand(query, conn))
-                    {
-                        using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
-                        {
-                            DataTable dt = new DataTable();
-                            adapter.Fill(dt);
-                            return dt;
-                        }
-                    }
-                }
+                using SqlConnection conn = GetConnection();
+                using SqlCommand cmd = BuildCommand(query, conn, parameters);
+                using SqlDataAdapter adapter = new SqlDataAdapter(cmd);
+                DataTable dt = new DataTable();
+                adapter.Fill(dt);
+                return dt;
             }
             catch (Exception ex)
             {
@@ -58,18 +57,14 @@ namespace PAMS.environment
             }
         }
 
-        public static bool Execute(string query)
+        public static bool Execute(string query, params (string Name, object? Value)[] parameters)
         {
             try
             {
-                using (SqlConnection conn = GetConnection())
-                {
-                    conn.Open();
-                    using (SqlCommand cmd = new SqlCommand(query, conn))
-                    {
-                        cmd.ExecuteNonQuery();
-                    }
-                }
+                using SqlConnection conn = GetConnection();
+                conn.Open();
+                using SqlCommand cmd = BuildCommand(query, conn, parameters);
+                cmd.ExecuteNonQuery();
             }
             catch (SqlException ex)
             {
@@ -83,29 +78,22 @@ namespace PAMS.environment
                 }
                 else
                 {
-                    MessageBox.Show(ex.Message , "Execution Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(ex.Message, "Execution Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 return false;
             }
             return true;
         }
 
-     
-        public static bool Exists(string query)
+        public static bool Exists(string query, params (string Name, object? Value)[] parameters)
         {
             try
             {
-                using (SqlConnection conn = GetConnection())
-                {
-                    conn.Open();
-                    using (SqlCommand cmd = new SqlCommand(query, conn))
-                    {
-                        using (SqlDataReader reader = cmd.ExecuteReader())
-                        {
-                            return reader.Read(); 
-                        }
-                    }
-                }
+                using SqlConnection conn = GetConnection();
+                conn.Open();
+                using SqlCommand cmd = BuildCommand(query, conn, parameters);
+                using SqlDataReader reader = cmd.ExecuteReader();
+                return reader.Read();
             }
             catch (Exception ex)
             {

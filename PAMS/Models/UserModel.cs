@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Cryptography.KeyDerivation;
 using PAMS.environment;
 using System.Data;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace PAMS.Models
@@ -34,6 +35,10 @@ namespace PAMS.Models
             Type = type;
             CreateAt = createAt;
         }
+        // NOTE: one fixed salt for every user (kept so existing databases can still log in).
+        // Moving to a random per-user salt needs a schema change; see ROADMAP.md.
+        private static readonly byte[] LegacySalt = Encoding.UTF8.GetBytes("say my name");
+
         public static string HashPassword(string password, byte[] salt)
         {
             byte[] hashed = KeyDerivation.Pbkdf2(
@@ -49,10 +54,16 @@ namespace PAMS.Models
 
         public bool Authenticate(string username, string password)
         {
-            string hashedPassword = HashPassword(password, Encoding.UTF8.GetBytes("say my name"));
-            DataTable dt = DB.LoadData($"select * from infoUsers where Username='{username}' AND [Password] = '{hashedPassword}' ");
-            if (dt.Rows.Count > 0)
+            // Look the user up by username only (parameterised), then compare hashes in constant time.
+            DataTable? dt = DB.LoadData("select * from infoUsers where Username = @username", ("@username", username));
+            if (dt != null && dt.Rows.Count == 1)
             {
+                string hashedPassword = HashPassword(password, LegacySalt);
+                string storedHash = (dt.Rows[0]["Password"].ToString() ?? string.Empty).TrimEnd();
+                if (!CryptographicOperations.FixedTimeEquals(
+                        Encoding.UTF8.GetBytes(hashedPassword), Encoding.UTF8.GetBytes(storedHash)))
+                    return false;
+
                 Id = dt.Rows[0]["ID"].ToString();
                 Name = dt.Rows[0]["Name"].ToString();
                 Username = dt.Rows[0]["Username"].ToString();
@@ -73,27 +84,27 @@ namespace PAMS.Models
             string columns = "[ID]\r\n      ,[Name]\r\n      ,[Username]\r\n      ,[Type]\r\n      ,[UserType]\r\n      ,[Password]\r\n      ,[Created_at]\r\n      ,[who_added]\r\n      ,[WhoAddedType]"
             )
         {
-            return DB.LoadData($"SELECT {columns} FROM infoUsers where ID <> '{currentid}' AND [Username] <> 'admin'");
+            // `columns` is a fixed list chosen in code (never user input); the id is a parameter.
+            return DB.LoadData($"SELECT {columns} FROM infoUsers where ID <> @currentId AND [Username] <> 'admin'",
+                ("@currentId", currentid));
         }
-        public static bool AddUser(string name, string username, string password, string type, string whoAdded)
+        public static bool AddUser(string name, string username, string password, string type, string? whoAdded)
         {
-            string hashedPassword = HashPassword(password, Encoding.UTF8.GetBytes("say my name"));
-            string whoadded = whoAdded == null ?"NULL":$"'{whoAdded}'";
-            string query = $"exec AddUser '{name}' , '{username}' , {type} , '{hashedPassword}' , {whoadded}";
-            return DB.Execute(query);
-                
+            string hashedPassword = HashPassword(password, LegacySalt);
+            return DB.Execute("exec AddUser @name, @username, @type, @password, @whoAdded",
+                ("@name", name), ("@username", username), ("@type", int.Parse(type)),
+                ("@password", hashedPassword), ("@whoAdded", whoAdded));
         }
         public static bool UpdateUser(string id, string name, string username, string password, string type)
         {
-            string hashedPassword = HashPassword(password, Encoding.UTF8.GetBytes("say my name"));
-            string query = $"exec UpdateUser  '{name}' , '{username}' , {type} , '{hashedPassword}' , '{id}'";
-            return DB.Execute(query);
-                
+            string hashedPassword = HashPassword(password, LegacySalt);
+            return DB.Execute("exec UpdateUser @name, @username, @type, @password, @id",
+                ("@name", name), ("@username", username), ("@type", int.Parse(type)),
+                ("@password", hashedPassword), ("@id", id));
         }
         public static void DeleteUser(string id)
         {
-            string query = $"exec DeleteUser '{id}'";
-            if (DB.Execute(query))
+            if (DB.Execute("exec DeleteUser @id", ("@id", id)))
                 MessageBox.Show("تم حذف المستخدم بنجاح", "success", MessageBoxButtons.OK, MessageBoxIcon.None);
 
 

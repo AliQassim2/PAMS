@@ -36,8 +36,8 @@ namespace PAMS.Models
 
         public ProjectModel(string ProjectID)
         {
-            DataTable data = DB.LoadData($"select * from infoProjects where ID = {ProjectID}");
-            if (data.Rows.Count == 0)
+            DataTable? data = DB.LoadData("select * from infoProjects where ID = @id", ("@id", ProjectID));
+            if (data == null || data.Rows.Count == 0)
             {
                 throw new Exception("Project not found");
             }
@@ -45,7 +45,7 @@ namespace PAMS.Models
             Name = data.Rows[0]["Name"].ToString();
             Type = data.Rows[0]["Type"].ToString();
             StartDate = data.Rows[0]["StartDate"].ToString();
-            AllocatedAmount = StartDate = data.Rows[0]["AllocatedAmount"].ToString();
+            AllocatedAmount = data.Rows[0]["AllocatedAmount"].ToString();
             BeneficiaryID = data.Rows[0]["BeneficiaryID"].ToString();
             UserID = data.Rows[0]["add_by"].ToString();
             CreatedAt = data.Rows[0]["CreatedAt"].ToString();
@@ -59,24 +59,20 @@ namespace PAMS.Models
         }
         public static bool AddProject(ProjectModel project)
         {
-            string query = $@"EXEC AddProject '{project.Name}', '{project.Type}', '{project.StartDate}', '{project.AllocatedAmount}','{project.BeneficiaryID}', '{project.UserID}'";
-            return DB.Execute(query);
+            return DB.Execute("EXEC AddProject @name, @type, @date, @amount, @benid, @userId",
+                ("@name", project.Name), ("@type", project.Type), ("@date", project.StartDate),
+                ("@amount", project.AllocatedAmount), ("@benid", project.BeneficiaryID), ("@userId", project.UserID));
         }
         public static bool UpdateProject(ProjectModel project)
         {
-            string query = $@"EXEC UpdateProject
-		        @name = '{project.Name}',
-		        @type = '{project.Type}',
-		        @date = '{project.StartDate}',
-		        @amount = '{project.AllocatedAmount}',
-		        @benid = '{project.BeneficiaryID}',
-		        @Id = '{project.Id}'";
-            return DB.Execute(query);
+            // Named arguments match the stored procedure's parameter names.
+            return DB.Execute("EXEC UpdateProject @name = @name, @type = @type, @date = @date, @amount = @amount, @benid = @benid, @Id = @Id",
+                ("@name", project.Name), ("@type", project.Type), ("@date", project.StartDate),
+                ("@amount", project.AllocatedAmount), ("@benid", project.BeneficiaryID), ("@Id", project.Id));
         }
         public static bool DeleteProject(string projectId)
         {
-            string query = $"EXEC DeleteProject @Id = '{projectId}'";
-            return DB.Execute(query);
+            return DB.Execute("EXEC DeleteProject @Id = @Id", ("@Id", projectId));
 
         }
     }

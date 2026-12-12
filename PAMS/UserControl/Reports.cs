@@ -15,8 +15,23 @@ namespace PAMS
         private void textBox1_TextChanged(object sender, EventArgs e)
         {
             dataGridView1.CurrentCell = null;
-            DataTable dt = (DataTable)dataGridView1.DataSource;
-            dt.DefaultView.RowFilter = string.Format("[Name] like '" + textBox1.Text + "%'");
+            if (dataGridView1.DataSource is not DataTable dt)
+                return;
+            dt.DefaultView.RowFilter = $"[Name] like '{EscapeLikeValue(textBox1.Text)}%'";
+        }
+
+        // Escape text for a DataView LIKE filter so quotes or [ * % typed in the search box
+        // don't break the filter expression (and throw).
+        private static string EscapeLikeValue(string value)
+        {
+            var sb = new System.Text.StringBuilder(value.Length);
+            foreach (char c in value)
+            {
+                if (c == '\'') sb.Append("''");
+                else if (c == '[' || c == ']' || c == '*' || c == '%') sb.Append('[').Append(c).Append(']');
+                else sb.Append(c);
+            }
+            return sb.ToString();
         }
 
 
