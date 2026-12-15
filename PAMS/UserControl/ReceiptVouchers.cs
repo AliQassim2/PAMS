@@ -1,4 +1,5 @@
-﻿using PAMS.Models;
+﻿using PAMS.environment;
+using PAMS.Models;
 using System.Data;
 
 namespace PAMS
@@ -84,6 +85,25 @@ namespace PAMS
                 MessageBox.Show("تم حذف السجل بنجاح.", "نجاح", MessageBoxButtons.OK, MessageBoxIcon.None);
                 LoadData(); // Reload data after deletion
             }
+        }
+
+        private void buttonPrint_Click(object sender, EventArgs e)
+        {
+            if (gridView1.FocusedRowHandle < 0)
+            {
+                MessageBox.Show("الرجاء تحديد السند المراد طباعته.", "تحذير", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            object Cell(string column) => gridView1.GetRowCellValue(gridView1.FocusedRowHandle, column);
+            var data = new VoucherPrintData(
+                IsPayment: false,
+                Number: Cell("id")?.ToString() ?? "",
+                Date: Convert.ToDateTime(Cell("Date")),
+                Amount: Convert.ToDecimal(Cell("Amount")),
+                ProjectName: Cell("Project Name")?.ToString() ?? "",
+                ExecutorName: null,
+                Notes: Cell("Notes")?.ToString());
+            VoucherPrinter.ShowPreview(data, FindForm());
         }
     }
 }

@@ -29,6 +29,7 @@
         private void InitializeComponent()
         {
             button3 = new Button();
+            buttonPrint = new Button();
             button2 = new Button();
             button1 = new Button();
             gridControl1 = new DevExpress.XtraGrid.GridControl();
@@ -46,6 +47,16 @@
             button3.Text = "حذف";
             button3.UseVisualStyleBackColor = true;
             button3.Click += button3_Click;
+            // 
+            // buttonPrint
+            // 
+            buttonPrint.Location = new Point(591, 29);
+            buttonPrint.Name = "buttonPrint";
+            buttonPrint.Size = new Size(75, 23);
+            buttonPrint.TabIndex = 9;
+            buttonPrint.Text = "طباعة";
+            buttonPrint.UseVisualStyleBackColor = true;
+            buttonPrint.Click += buttonPrint_Click;
             // 
             // button2
             // 
@@ -87,6 +98,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             Controls.Add(gridControl1);
             Controls.Add(button3);
+            Controls.Add(buttonPrint);
             Controls.Add(button2);
             Controls.Add(button1);
             Name = "PaymentVouchers";
@@ -98,6 +110,7 @@
 
         #endregion
         private Button button3;
+        private Button buttonPrint;
         private Button button2;
         private Button button1;
         private DevExpress.XtraGrid.GridControl gridControl1;
