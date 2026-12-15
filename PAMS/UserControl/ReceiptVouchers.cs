@@ -6,11 +6,10 @@ namespace PAMS
     public partial class ReceiptVouchers : UserControl
     {
         private string currentUser = string.Empty;
-        private string usertype = string.Empty;
+        private UserRole role = UserRole.Observer;
         public ReceiptVouchers()
         {
             InitializeComponent();
-            LoadData();
         }
 
         public void LoadData()
@@ -23,15 +22,12 @@ namespace PAMS
             gridView1.Columns["Amount"].Caption = "المبلغ المدفوع";
             gridView1.Columns["Notes"].Caption = "الملاحظات";
             gridView1.Columns["Date"].Width = gridView1.Columns["Amount"].Width = 150;
-            if (usertype == "3")
-            {
-                button1.Visible = button2.Visible = button3.Visible = false;
-            }
+            button1.Visible = button2.Visible = button3.Visible = role.CanEdit();
         }
         public void GetCurrentUser(UserModel user)
         {
             currentUser = user.Id;
-            usertype = user.Type;
+            role = user.Role;
         }
  
         private void button1_Click(object sender, EventArgs e)

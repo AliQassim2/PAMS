@@ -9,7 +9,7 @@ namespace PAMS
         private static string ProjectID = string.Empty;
         private static readonly string BeneficiarieID = string.Empty;
         private string currentUser = string.Empty;
-        private string usertype = string.Empty;
+        private UserRole role = UserRole.Observer;
         public Projects()
         {
             InitializeComponent();       
@@ -40,16 +40,13 @@ namespace PAMS
             gridView1.Columns["AllocatedAmount"].Width = 150;
             gridView1.Columns["UsernameAdded"].Width = 150;
             gridView1.Columns["CreatedAt"].Width = 150;
-            if (usertype == "3")
-            {
-                buttonAdd.Visible = buttonEdit.Visible = buttonDelete.Visible = false;
-            }
+            buttonAdd.Visible = buttonEdit.Visible = buttonDelete.Visible = role.CanEdit();
             gridView1.Columns["Name"].OptionsFilter.AllowFilter = true;
         }
         public void GetCurrentUser(UserModel user)
         {
             currentUser = user.Id;
-            usertype = user.Type;
+            role = user.Role;
         }
        
 

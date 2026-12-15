@@ -14,7 +14,7 @@ namespace PAMS
     public partial class Account : UserControl
     {
         private string currentUser = string.Empty;
-        private string usertype = string.Empty;
+        private UserRole role = UserRole.Observer;
         public Account()
         {
             InitializeComponent();
@@ -32,15 +32,12 @@ namespace PAMS
             gridView1.Columns["who_added"].Caption = "من قام بالاضافة";
             gridView1.Columns["WhoAddedType"].Caption = "نوع من قام بالاضافة";
             gridView1.Columns["UserType"].Width =  gridView1.Columns["Created_at"].Width = gridView1.Columns["who_added"].Width = gridView1.Columns["WhoAddedType"].Width = gridView1.Columns["Name"].Width =  gridView1.Columns["Username"].Width = 150;
-            if (usertype == "3")
-            {
-                buttonAdd.Visible = buttonEdit.Visible = buttonDelete.Visible = false;
-            }
+            buttonAdd.Visible = buttonEdit.Visible = buttonDelete.Visible = role.CanEdit();
         }
         public void GetCurrentUser(UserModel user)
         {
             currentUser = user.Id;
-            usertype = user.Type;
+            role = user.Role;
         }
         private void buttonAdd_Click(object sender, EventArgs e)
         {

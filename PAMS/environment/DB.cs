@@ -11,6 +11,10 @@ namespace PAMS.environment
     {
         public static string ConnectionString => AppConfig.ConnectionString;
 
+        /// <summary>How database errors reach the user (message, title, icon). Tests replace it to throw instead of showing a dialog.</summary>
+        public static Action<string, string, MessageBoxIcon> Notify { get; set; } =
+            (message, title, icon) => MessageBox.Show(message, title, MessageBoxButtons.OK, icon);
+
         private static SqlConnection GetConnection()
         {
             return new SqlConnection(ConnectionString);
@@ -33,8 +37,8 @@ namespace PAMS.environment
             }
             catch (SqlException ex)
             {
-                MessageBox.Show($"Cannot connect to the database.\nError: {ex.Message}",
-                    "Connection Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Notify($"Cannot connect to the database.\nError: {ex.Message}",
+                    "Connection Error", MessageBoxIcon.Error);
                 Application.Exit();
             }
         }
@@ -52,7 +56,7 @@ namespace PAMS.environment
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Data Load Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Notify(ex.Message, "Data Load Error", MessageBoxIcon.Error);
                 return null;
             }
         }
@@ -70,15 +74,15 @@ namespace PAMS.environment
             {
                 if (ex.Number == 547) // Foreign key violation
                 {
-                    MessageBox.Show("لا يمكن حذف هذا البيانات لأنه مرتبط ببيانات أخرى.", "خطأ في الحذف", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    Notify("لا يمكن حذف هذا البيانات لأنه مرتبط ببيانات أخرى.", "خطأ في الحذف", MessageBoxIcon.Warning);
                 }
                 else if (ex.Number == 2627) // Unique constraint violation
                 {
-                    MessageBox.Show("هذا السجل موجود بالفعل.", "خطأ في الإدخال", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    Notify("هذا السجل موجود بالفعل.", "خطأ في الإدخال", MessageBoxIcon.Warning);
                 }
                 else
                 {
-                    MessageBox.Show(ex.Message, "Execution Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    Notify(ex.Message, "Execution Error", MessageBoxIcon.Error);
                 }
                 return false;
             }
@@ -97,7 +101,7 @@ namespace PAMS.environment
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Check Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Notify(ex.Message, "Check Error", MessageBoxIcon.Error);
                 return false;
             }
         }

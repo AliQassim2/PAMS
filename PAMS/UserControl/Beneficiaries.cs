@@ -7,18 +7,16 @@ namespace PAMS
     public partial class Beneficiaries : UserControl
     {
         private string currentUser = string.Empty;
-        private string usertype = string.Empty;
+        private UserRole role = UserRole.Observer;
         public Beneficiaries()
         {
-            InitializeComponent();
-            LoadDataBen(); // Initial load
+            InitializeComponent();
         }
-        private string CurrentUser;
 
         public void GetCurrentUser(UserModel user)
         {
             currentUser = user.Id;
-            usertype = user.Type;
+            role = user.Role;
         }
         public void LoadDataBen()
         {
@@ -28,10 +26,7 @@ namespace PAMS
             }
             gridView1.Columns["id"].Visible = false;
             gridView1.Columns["Name"].Caption = "اسم الجهة المستفيدة";
-            if (usertype == "3")
-            {
-                button1.Visible = button2.Visible = button3.Visible = false;
-            }
+            button1.Visible = button2.Visible = button3.Visible = role.CanEdit();
 
         }
 
@@ -41,10 +36,7 @@ namespace PAMS
             gridControl1.DataSource = dt;
             gridView1.Columns["id"].Visible = false;
             gridView1.Columns["Name"].Caption = "اسم الجهة المنفذة";
-            if (usertype == "3")
-            {
-                button1.Visible = button2.Visible = button3.Visible = false;
-            }
+            button1.Visible = button2.Visible = button3.Visible = role.CanEdit();
         }
 
       
@@ -92,14 +84,14 @@ namespace PAMS
             if (checkBox1.Checked)
             {
                 List<string> labels = ["اسم الجهة المنفذة"];
-                Add_Edit Add = new("Executors", labels, [], string.Empty, CurrentUser);
+                Add_Edit Add = new("Executors", labels, [], string.Empty, currentUser);
                 Add.ShowDialog();
                 LoadDataExec();
             }
             else
             {
                 List<string> labels = ["اسم الجهة المستفيدة"];
-                Add_Edit Add = new("Beneficiaries", labels, [], string.Empty, CurrentUser);
+                Add_Edit Add = new("Beneficiaries", labels, [], string.Empty, currentUser);
                 Add.ShowDialog();
                 LoadDataBen();
             }
@@ -113,14 +105,14 @@ namespace PAMS
             if (checkBox1.Checked)
             {
                 List<string> labels = ["اسم الجهة المنفذة"];
-                Add_Edit Edit = new("Executors", labels, [name], id, CurrentUser);
+                Add_Edit Edit = new("Executors", labels, [name], id, currentUser);
                 Edit.ShowDialog();
                 LoadDataExec();
             }
             else
             {
                 List<string> labels = ["اسم الجهة المستفيدة"];
-                Add_Edit Edit = new("Beneficiaries", labels, [name], id, CurrentUser);
+                Add_Edit Edit = new("Beneficiaries", labels, [name], id, currentUser);
                 Edit.ShowDialog();
                 LoadDataBen();
             }

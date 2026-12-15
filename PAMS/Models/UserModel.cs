@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Cryptography.KeyDerivation;
-using PAMS.environment;
+﻿using PAMS.environment;
 using System.Data;
 using System.Security.Cryptography;
 using System.Text;
@@ -16,6 +15,9 @@ namespace PAMS.Models
         public string UserType { get; set; }
         public string CreateAt { get; set; }
         public string WhoAdded { get; set; }
+
+        // Unknown values fall back to the most restricted role.
+        public UserRole Role => byte.TryParse(Type, out byte b) && Enum.IsDefined(typeof(UserRole), b) ? (UserRole)b : UserRole.Observer;
 
         public UserModel()
         {
@@ -41,13 +43,7 @@ namespace PAMS.Models
 
         public static string HashPassword(string password, byte[] salt)
         {
-            byte[] hashed = KeyDerivation.Pbkdf2(
-                password: password,
-                salt: salt,
-                prf: KeyDerivationPrf.HMACSHA256,
-                iterationCount: 10000,
-                numBytesRequested: 32
-            );
+            byte[] hashed = Rfc2898DeriveBytes.Pbkdf2(Encoding.UTF8.GetBytes(password), salt, 10000, HashAlgorithmName.SHA256, 32);
 
             return Convert.ToBase64String(hashed);
         }
