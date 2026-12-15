@@ -1,115 +1,135 @@
 # PAMS — Projects & Payments Management System
 
-> نظام لإدارة المشاريع والجهات المستفيدة والمنفذة، وتسجيل سندات الصرف والقبض، وإخراج التقارير المالية. واجهة عربية بالكامل (WinForms + DevExpress) وقاعدة بيانات SQL Server.
+> نظام لإدارة المشاريع والجهات المستفيدة والمنفذة، وتسجيل سندات الصرف والقبض وطباعتها، مع تقارير مالية ولوحة معلومات وسجل تدقيق. واجهة عربية بالكامل (WinForms + DevExpress) وقاعدة بيانات SQL Server.
 
-PAMS is a Windows desktop application for organisations that fund projects: it tracks each project, its
-beneficiary, the money allocated to it, and every payment voucher (سند صرف) and receipt voucher (سند قبض)
-recorded against it, then summarises totals per project, executor and beneficiary for a date range.
+PAMS is a Windows desktop application for an organisation that funds projects. It tracks each project, its
+beneficiary and the money allocated to it, plus every payment voucher (سند صرف) and receipt voucher (سند قبض)
+recorded against it. It prints vouchers, shows a dashboard of balances, and keeps an audit trail of every change.
 
 <!-- Screenshot placeholders: drop PNGs into docs/screenshots/ and they will show up here. -->
-| Login | Projects | Payment vouchers | Reports |
+| Login | Dashboard | Payment vouchers | Printed voucher |
 |---|---|---|---|
-| ![Login](docs/screenshots/login.png) | ![Projects](docs/screenshots/projects.png) | ![Payment vouchers](docs/screenshots/payment-vouchers.png) | ![Reports](docs/screenshots/reports.png) |
+| ![Login](docs/screenshots/login.png) | ![Dashboard](docs/screenshots/dashboard.png) | ![Payment vouchers](docs/screenshots/payment-vouchers.png) | ![Voucher](docs/screenshots/voucher.png) |
 
 ## Features
 
-- **Projects** — name, type (استثماري / تنفيذي), start date, allocated amount, beneficiary, who added it and when.
-- **Beneficiaries & executors** (الجهات المستفيدة / المنفذة) — one screen, toggled by a checkbox.
-- **Payment vouchers** (سندات الصرف) — date, amount, notes, project, executor.
-- **Receipt vouchers** (سندات القبض) — date, amount, notes, project.
-- **Reports** for a date range:
-  - receipt totals per project
-  - payment totals per project, or per executor
-  - project totals per beneficiary
-  - live name filter on the result
-- **Users & roles** — each user has one type, which decides the screens they see:
+| Area | What it does |
+|---|---|
+| **Projects** | Name, type (استثماري / تنفيذي), start date, allocated amount, beneficiary, who added it and when |
+| **Beneficiaries & executors** | الجهات المستفيدة / المنفذة, on one screen |
+| **Payment vouchers** | Date, amount, notes, project, executor. Warns before a payment takes a project past its allocated amount |
+| **Receipt vouchers** | Date, amount, notes, project |
+| **Voucher printing** | A5 right-to-left voucher with serial number, amount in figures **and in Arabic words (تفقيط)**, and signature boxes, shown in a print preview |
+| **Reports** | For a date range: receipts per project, payments per project or per executor, allocations per beneficiary |
+| **Dashboard** | Totals for allocated, paid, received and remaining, plus a per-project balance grid with over-budget projects highlighted |
+| **Audit log** | Database triggers record every insert, update and delete: who, when, and old and new values as JSON. The log is append-only |
+| **Backup** | One-click full backup (`BACKUP DATABASE … WITH CHECKSUM`) |
+| **Users & roles** | Each role sees only its screens; see the table below |
 
-  | Type | Role | Access |
-  |---|---|---|
-  | 0 | ادمن (Admin) | everything, including user accounts |
-  | 1 | مسؤول المشاريع (Projects officer) | projects only |
-  | 2 | مسؤول المالي (Finance officer) | payment & receipt vouchers |
-  | 3 | مراقب (Observer) | read-only: add / edit / delete buttons hidden |
-
-- **First-run setup** — on first launch the app creates the database, runs `Resources/schema.sql`,
-  sets the Arabic collation (`Arabic_100_CS_AI`) and seeds an `admin` account.
+| Role | Screens |
+|---|---|
+| ادمن (Admin) | everything, including users, audit log and backup |
+| مسؤول المشاريع (Projects officer) | projects |
+| مسؤول المالي (Finance officer) | payment & receipt vouchers |
+| مراقب (Observer) | read-only: add, edit and delete are hidden |
 
 ## Stack
 
 | | |
 |---|---|
-| Language / runtime | C# 13, .NET 9 (`net9.0-windows`) |
+| Language / runtime | C#, .NET 10 (`net10.0-windows`) |
 | UI | Windows Forms + DevExpress WinForms 25.1 (grids) |
-| Database | Microsoft SQL Server (Express is fine), Windows authentication by default |
-| Data access | ADO.NET (`Microsoft.Data.SqlClient`) with stored procedures, views and table functions; EF Core 9 for beneficiaries |
-| Passwords | PBKDF2-HMAC-SHA256 (`Microsoft.AspNetCore.Cryptography.KeyDerivation`) |
+| Database | SQL Server 2022 (local install or Docker), with views, stored procedures, table functions and triggers |
+| Data access | ADO.NET (`Microsoft.Data.SqlClient`), fully parameterised; EF Core for beneficiaries |
+| Security | PBKDF2-SHA256 with 100k iterations and a per-user salt; login lockout; forced change of the default password |
+| Tests | xUnit: unit tests plus database integration tests against a throwaway DB |
+| CI | GitHub Actions: build + tests on `windows-latest` |
 
 ## Project layout
 
 ```
 PAMS/
-├── Program.cs                 entry point: create DB if missing, then show Login
-├── Login.cs / Main.cs         login form and main shell (side menu, role-based screens)
-├── Add_Edit.cs                one generic add/edit dialog used by every screen
-├── Models/                    one class per entity; all SQL lives here
-├── UserControl/               one screen per section (Projects, Vouchers, Reports, Account…)
+├── Program.cs                  entry point: create the DB if missing, then show Login
+├── Login.cs / Main.cs          login and the main shell (side menu, role-based screens)
+├── Add_Edit.cs                 one add/edit dialog shared by every screen
+├── ChangePasswordForm.cs       forced password change (built in code)
+├── DashboardForm.cs            balances dashboard (built in code)
+├── AuditLogForm.cs             audit log viewer (built in code)
+├── Models/                     one class per entity; all SQL lives here
+├── UserControl/                one screen per section (projects, vouchers, reports, accounts…)
 ├── environment/
-│   ├── AppConfig.cs           reads the connection string (see below)
-│   ├── DB.cs                  parameterised ADO.NET helpers
-│   ├── AppDbContext.cs        EF Core context
-│   ├── schemaDB.cs            first-run database creation
-│   └── Validation.cs          form-field validation (Arabic messages)
-├── Resources/                 schema.sql + icons (copied next to the exe on build)
-└── appsettings.json           default connection string
+│   ├── AppConfig.cs            connection string (env var / appsettings)
+│   ├── DB.cs                   parameterised ADO.NET helpers + audit session context
+│   ├── AppDbContext.cs         EF Core context
+│   ├── schemaDB.cs             first-run database creation
+│   ├── PasswordHasher.cs       salted PBKDF2 (+ upgrade of old hashes)
+│   ├── LoginThrottle.cs        lockout after repeated wrong passwords
+│   ├── Tafqeet.cs              numbers → Arabic words
+│   ├── VoucherPrinter.cs       voucher print layout
+│   ├── BackupService.cs        BACKUP DATABASE
+│   ├── SqlValues.cs            text → typed SQL values
+│   └── Validation.cs           form validation (Arabic messages)
+├── Resources/schema.sql        tables, views, procedures, report functions, audit triggers
+└── appsettings.json            default connection string
+PAMS.Tests/                     xUnit tests
+docker-compose.yml              SQL Server 2022 for development
 ```
 
-## Database setup
+## Getting started
 
-1. Install SQL Server (Express or Developer) and make sure your Windows user can create databases.
-2. Put the schema script at **`PAMS/Resources/schema.sql`**, plus the icons `add.ico` and `edit.ico`.
-   The script holds the tables, the views (`infoUsers`, `infoProjects`, `PaymentVouchers`, `ReceiptVouchers`),
-   the stored procedures (`AddUser`, `AddProject`, `AddPayment`, …) and the report functions
-   (`ReceiptVouchersTotle`, `PaymentVouchersTotle`, `ProjectTotle`). Statements may be separated by `GO`.
-   > ⚠️ This folder is not in the repository yet. Until it is committed, a fresh clone cannot create the database.
-3. Configure the connection (first match wins):
-   1. environment variable `PAMS_CONNECTION_STRING`
-   2. `appsettings.Local.json` next to the exe — git-ignored, use it for your own machine
-   3. `appsettings.json` — the committed default
-   4. built-in default: `Data Source=.;Initial Catalog=PAMS4;Integrated Security=True;TrustServerCertificate=True`
+### 1. Database
 
-   ```json
-   {
-     "ConnectionStrings": {
-       "PAMS": "Data Source=.\\SQLEXPRESS;Initial Catalog=PAMS4;Integrated Security=True;TrustServerCertificate=True"
-     }
-   }
-   ```
-
-   The database name is taken from `Initial Catalog`. If that database does not exist, the app creates it on startup.
-4. Log in with **`admin` / `admin`** and change the password straight away.
-
-## Build & run
-
-Requirements: Windows, .NET 9 SDK, Visual Studio 2022 (17.12+) with the *.NET desktop development* workload.
-DevExpress 25.1 needs a DevExpress licence for design-time use.
+**Option A: Docker (recommended for trying it out)**
 
 ```powershell
-git clone https://github.com/AliQassim2/PAMS.git
-cd PAMS
+Copy-Item .env.example .env      # then set a strong MSSQL_SA_PASSWORD in .env
+docker compose up -d             # SQL Server 2022 on localhost:14333
+$env:PAMS_CONNECTION_STRING = "Server=localhost,14333;Database=PAMS4;User ID=sa;Password=<your password>;TrustServerCertificate=True"
+```
+
+**Option B: local SQL Server** (Express or Developer, Windows authentication). The committed
+`appsettings.json` already points at `Data Source=.;Initial Catalog=PAMS4;Integrated Security=True`.
+
+The connection string is read from the first of these that is set:
+1. environment variable `PAMS_CONNECTION_STRING`
+2. `appsettings.Local.json` next to the exe (git-ignored, for your machine)
+3. `appsettings.json`
+
+On first start the app creates the database from `Resources/schema.sql` and seeds the user **`admin` / `admin`**.
+The first login asks you to choose a new password.
+
+### 2. Build & run
+
+Requirements: Windows and the .NET 10 SDK. For the WinForms designer use Visual Studio 2026 (the first version with .NET 10 support).
+DevExpress needs a licence for design-time use.
+
+```powershell
 dotnet build PAMS.sln
 dotnet run --project PAMS
 ```
 
-Or open `PAMS.sln` in Visual Studio and press F5.
+### 3. Tests
 
-## Security notes
+```powershell
+dotnet test                       # unit tests; database tests are skipped
+```
 
-- All SQL now passes user input as parameters, never pasted into the query text.
-- Login looks the user up by name and compares the password hash in constant time.
-- Passwords are PBKDF2 hashes, but every user shares one fixed salt. A per-user salt is on the roadmap.
-- Roles only hide buttons in the UI. The database does not enforce them yet.
+Run the database tests against the Docker SQL Server. They create a temporary database and drop it afterwards:
 
-## Roadmap
+```powershell
+$env:PAMS_TEST_CONNECTION = "Server=localhost,14333;User ID=sa;Password=<your password>;TrustServerCertificate=True"
+dotnet test
+```
 
-See [ROADMAP.md](ROADMAP.md): proper permissions, voucher printing, backups, an installer, an audit log, and a
-possible Laravel + Vue web version.
+## Design notes
+
+- **No SQL injection.** All user input goes to SQL as typed parameters (`DB.Execute(sql, ("@id", id))`),
+  and the login looks users up by name only, then verifies the hash in C#.
+- **Passwords:** `pbkdf2$<iterations>$<salt>$<hash>`. Hashes from the first version (one shared salt)
+  still work and are upgraded the next time that user logs in.
+- **Audit trail in the database.** The app writes the logged-in user's id into `SESSION_CONTEXT`, and triggers
+  read it. Changes are recorded even if they come from another tool, and the log refuses updates and deletes.
+- **Money:** amounts are `DECIMAL(18,2)`. The database rejects zero or negative vouchers (CHECK constraints),
+  and the UI checks first with a friendly message.
+
+See [ROADMAP.md](ROADMAP.md) for what is done and what could come next.
