@@ -7,6 +7,8 @@ namespace PAMS.environment
 {
     internal static class schemaDB
     {
+        public const string DefaultAdminPassword = "admin";
+
         private static readonly string scriptPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "schema.sql");
         private static readonly string dbName = AppConfig.DatabaseName;
 
@@ -103,11 +105,11 @@ ALTER DATABASE {QuotedDbName} SET MULTI_USER;
 
         public static void AddAdmin()
         {
-            // Default first-run account (admin / admin). Change the password right after the first login.
+            // Default first-run account (admin / admin). Login forces a password change while it is still the default.
             UserModel.AddUser(
                 name: "Admin",
                 username: "admin",
-                password: "admin",
+                password: DefaultAdminPassword,
                 type: "0",
                 whoAdded: null
             );

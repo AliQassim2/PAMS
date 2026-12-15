@@ -37,16 +37,7 @@ namespace PAMS.Models
             Type = type;
             CreateAt = createAt;
         }
-        // NOTE: one fixed salt for every user (kept so existing databases can still log in).
-        // Moving to a random per-user salt needs a schema change; see ROADMAP.md.
-        private static readonly byte[] LegacySalt = Encoding.UTF8.GetBytes("say my name");
-
-        public static string HashPassword(string password, byte[] salt)
-        {
-            byte[] hashed = Rfc2898DeriveBytes.Pbkdf2(Encoding.UTF8.GetBytes(password), salt, 10000, HashAlgorithmName.SHA256, 32);
-
-            return Convert.ToBase64String(hashed);
-        }
+        // Hashing lives in PasswordHasher (random salt per user; old fixed-salt hashes are upgraded at login).
 
         public bool Authenticate(string username, string password)
         {
@@ -54,16 +45,16 @@ namespace PAMS.Models
             DataTable? dt = DB.LoadData("select * from infoUsers where Username = @username", ("@username", username));
             if (dt != null && dt.Rows.Count == 1)
             {
-                string hashedPassword = HashPassword(password, LegacySalt);
-                string storedHash = (dt.Rows[0]["Password"].ToString() ?? string.Empty).TrimEnd();
-                if (!CryptographicOperations.FixedTimeEquals(
-                        Encoding.UTF8.GetBytes(hashedPassword), Encoding.UTF8.GetBytes(storedHash)))
+                string storedHash = dt.Rows[0]["Password"].ToString() ?? string.Empty;
+                if (!PasswordHasher.Verify(password, storedHash, out bool needsRehash))
                     return false;
+                if (needsRehash)
+                    SetPassword(dt.Rows[0]["ID"].ToString()!, password);
 
                 Id = dt.Rows[0]["ID"].ToString();
                 Name = dt.Rows[0]["Name"].ToString();
                 Username = dt.Rows[0]["Username"].ToString();
-                Password = dt.Rows[0]["Password"].ToString();
+                Password = string.Empty; // the hash is not needed after login
                 Type = dt.Rows[0]["Type"].ToString();
                 CreateAt = dt.Rows[0]["Created_at"].ToString();
                 WhoAdded = dt.Rows[0]["Who_added"].ToString();
@@ -77,7 +68,7 @@ namespace PAMS.Models
         public static DataTable GetAllUsers
             (
             string currentid,
-            string columns = "[ID]\r\n      ,[Name]\r\n      ,[Username]\r\n      ,[Type]\r\n      ,[UserType]\r\n      ,[Password]\r\n      ,[Created_at]\r\n      ,[who_added]\r\n      ,[WhoAddedType]"
+            string columns = "[ID]\r\n      ,[Name]\r\n      ,[Username]\r\n      ,[Type]\r\n      ,[UserType]\r\n      ,[Created_at]\r\n      ,[who_added]\r\n      ,[WhoAddedType]"
             )
         {
             // `columns` is a fixed list chosen in code (never user input); the id is a parameter.
@@ -86,17 +77,22 @@ namespace PAMS.Models
         }
         public static bool AddUser(string name, string username, string password, string type, string? whoAdded)
         {
-            string hashedPassword = HashPassword(password, LegacySalt);
+            string hashedPassword = PasswordHasher.Hash(password);
             return DB.Execute("exec AddUser @name, @username, @type, @password, @whoAdded",
                 ("@name", name), ("@username", username), ("@type", int.Parse(type)),
                 ("@password", hashedPassword), ("@whoAdded", whoAdded));
         }
         public static bool UpdateUser(string id, string name, string username, string password, string type)
         {
-            string hashedPassword = HashPassword(password, LegacySalt);
+            string hashedPassword = PasswordHasher.Hash(password);
             return DB.Execute("exec UpdateUser @name, @username, @type, @password, @id",
                 ("@name", name), ("@username", username), ("@type", int.Parse(type)),
                 ("@password", hashedPassword), ("@id", id));
+        }
+        public static bool SetPassword(string id, string newPassword)
+        {
+            return DB.Execute("exec SetUserPassword @id, @password",
+                ("@id", id), ("@password", PasswordHasher.Hash(newPassword)));
         }
         public static void DeleteUser(string id)
         {

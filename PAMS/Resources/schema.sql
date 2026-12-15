@@ -116,6 +116,11 @@ AS
     WHERE ID = @id;
 GO
 
+CREATE PROCEDURE SetUserPassword @id INT, @password NVARCHAR(200)
+AS
+    UPDATE Users SET [Password] = @password WHERE ID = @id;
+GO
+
 CREATE PROCEDURE DeleteUser @id INT
 AS
     DELETE FROM Users WHERE ID = @id;
