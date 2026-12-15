@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
+using System.Globalization;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -110,6 +111,39 @@ namespace PAMS
             string path = Path.Combine(AppContext.BaseDirectory, "Resources", fileName);
             if (File.Exists(path))
                 this.Icon = new Icon(path);
+        }
+
+        // Payment and receipt vouchers: the amount must be positive and a project must be chosen.
+        private bool VoucherInputIsValid()
+        {
+            var errors = new List<string>();
+            if (numericUpDown1.Value <= 0)
+                errors.Add("يجب أن يكون المبلغ أكبر من صفر");
+            if (comboBox1.SelectedValue == null)
+                errors.Add("يجب اختيار المشروع");
+            if (Table == "PaymentVouchers" && comboBox2.SelectedValue == null)
+                errors.Add("يجب اختيار الجهة المنفذة");
+            if (textBox3.Text.Length > 500)
+                errors.Add("الملاحظات يجب ألا تتجاوز 500 حرف");
+            if (errors.Count == 0)
+                return true;
+            MessageBox.Show(string.Join(Environment.NewLine, errors), "خطأ ادخال البيانات", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return false;
+        }
+
+        // Warn (but allow) when a payment would take the project past its allocated amount.
+        private bool ConfirmWithinAllocation(string? editedVoucherId)
+        {
+            string projectId = comboBox1.SelectedValue!.ToString()!;
+            var spending = PaymentModel.GetProjectSpending(projectId, editedVoucherId);
+            if (spending is not var (allocated, paid) ||
+                !PaymentModel.ExceedsAllocation(allocated, paid, numericUpDown1.Value))
+                return true;
+
+            decimal after = paid + numericUpDown1.Value;
+            return MessageBox.Show(
+                $"المبلغ المخصص للمشروع: {allocated:N2}\nالمصروف حتى الان: {paid:N2}\nبعد هذا السند: {after:N2} (تجاوز بمقدار {after - allocated:N2})\n\nهل تريد المتابعة؟",
+                "تجاوز المبلغ المخصص", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes;
         }
 
         private bool ProjectNameIsValid()
@@ -253,7 +287,7 @@ namespace PAMS
                 string.Empty,
                 textBox1.Text,
                 comboBox1.SelectedIndex.ToString(),
-                dateTimePicker1.Value.ToString("yyyy-MM-dd"),
+                dateTimePicker1.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                 numericUpDown1.Value.ToString(),
                 comboBox2.SelectedValue.ToString(),
                 currentUser               
@@ -276,7 +310,7 @@ namespace PAMS
                 ID,
                 textBox1.Text,
                 comboBox1.SelectedIndex.ToString(),
-                dateTimePicker1.Value.ToString("yyyy-MM-dd"),
+                dateTimePicker1.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                 numericUpDown1.Value.ToString(),
                 comboBox2.SelectedValue.ToString(),
                 currentUser
@@ -349,21 +383,19 @@ namespace PAMS
 
         private void AddPaymentVouchers()
         {
-            string vaildation = Validation.ValidateMultiple([dateTimePicker1.Text, numericUpDown1.Value.ToString()], ["تاريخ الموصل", "المبلغ", "الملاحضات", "المشروع", "الجهة المنفذة"], 1);
-            if (vaildation != string.Empty)
-            {
-                MessageBox.Show(vaildation, "خطأ ادخال البيانات", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            if (!VoucherInputIsValid())
                 return;
-            }
             PaymentModel payment = new PaymentModel
             (
                 string.Empty,
-                dateTimePicker1.Value.ToString("yyyy-MM-dd"),
+                dateTimePicker1.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                 numericUpDown1.Value.ToString(),
                 textBox3.Text,
                 comboBox1.SelectedValue.ToString(),
                 comboBox2.SelectedValue.ToString()
             );
+            if (!ConfirmWithinAllocation(null))
+                return;
             if (PaymentModel.AddPayment(payment))
             {
                 MessageBox.Show("تم اضافة قسيمة الدفع بنجاح", "success", MessageBoxButtons.OK, MessageBoxIcon.None);
@@ -372,21 +404,19 @@ namespace PAMS
         }
         private void EditPaymentVouchers()
         {
-            string vaildation = Validation.ValidateMultiple([dateTimePicker1.Text, numericUpDown1.Value.ToString()], ["تاريخ الموصل", "المبلغ", "الملاحضات", "المشروع", "الجهة المنفذة"], 1);
-            if (vaildation != string.Empty)
-            {
-                MessageBox.Show(vaildation, "خطأ ادخال البيانات", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            if (!VoucherInputIsValid())
                 return;
-            }
             PaymentModel payment = new PaymentModel
             (
                 ID,
-                dateTimePicker1.Value.ToString("yyyy-MM-dd"),
+                dateTimePicker1.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                 numericUpDown1.Value.ToString(),
                 textBox3.Text,
                 comboBox1.SelectedValue.ToString(),
                 comboBox2.SelectedValue.ToString()
             );
+            if (!ConfirmWithinAllocation(ID))
+                return;
             if (PaymentModel.UpdatePayment(payment))
             {
                 MessageBox.Show("تم تعديل قسيمة الدفع بنجاح", "success", MessageBoxButtons.OK, MessageBoxIcon.None);
@@ -395,16 +425,12 @@ namespace PAMS
         }
         private void AddReceiptVouchers()
         {
-            string vaildation = Validation.ValidateMultiple([dateTimePicker1.Text, numericUpDown1.Value.ToString()], ["تاريخ الموصل", "المبلغ", "الملاحضات", "المشروع"], 1);
-            if (vaildation != string.Empty)
-            {
-                MessageBox.Show(vaildation, "خطأ ادخال البيانات", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            if (!VoucherInputIsValid())
                 return;
-            }
             ReceiptModel receipt = new ReceiptModel
             (
                 string.Empty,
-                dateTimePicker1.Value.ToString("yyyy-MM-dd"),
+                dateTimePicker1.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                 numericUpDown1.Value.ToString(),
                 textBox3.Text,
                 comboBox1.SelectedValue.ToString()
@@ -418,16 +444,12 @@ namespace PAMS
 
         private void EditReceiptVouchers()
         {
-            string vaildation = Validation.ValidateMultiple([dateTimePicker1.Text, numericUpDown1.Value.ToString()], ["تاريخ الموصل", "المبلغ", "الملاحضات", "المشروع"], 1);
-            if (vaildation != string.Empty)
-            {
-                MessageBox.Show(vaildation, "خطأ ادخال البيانات", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            if (!VoucherInputIsValid())
                 return;
-            }
             ReceiptModel receipt = new ReceiptModel
             (
                 ID,
-                dateTimePicker1.Value.ToString("yyyy-MM-dd"),
+                dateTimePicker1.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                 numericUpDown1.Value.ToString(),
                 textBox3.Text,
                 comboBox1.SelectedValue.ToString()

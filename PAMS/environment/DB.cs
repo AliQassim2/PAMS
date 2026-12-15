@@ -72,11 +72,15 @@ namespace PAMS.environment
             }
             catch (SqlException ex)
             {
-                if (ex.Number == 547) // Foreign key violation
+                if (ex.Number == 547 && ex.Message.Contains("CHECK constraint")) // e.g. amount <= 0
+                {
+                    Notify("القيمة المدخلة غير مسموح بها.", "خطأ في الإدخال", MessageBoxIcon.Warning);
+                }
+                else if (ex.Number == 547) // Foreign key violation
                 {
                     Notify("لا يمكن حذف هذا البيانات لأنه مرتبط ببيانات أخرى.", "خطأ في الحذف", MessageBoxIcon.Warning);
                 }
-                else if (ex.Number == 2627) // Unique constraint violation
+                else if (ex.Number == 2627 || ex.Number == 2601) // Unique constraint / unique index violation
                 {
                     Notify("هذا السجل موجود بالفعل.", "خطأ في الإدخال", MessageBoxIcon.Warning);
                 }

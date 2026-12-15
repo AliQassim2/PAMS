@@ -27,18 +27,38 @@ namespace PAMS.Models
         public static bool AddPayment(PaymentModel data)
         {
             return DB.Execute("EXEC AddPayment @date, @amount, @note, @projectId, @executorId",
-                ("@date", data.Date), ("@amount", data.Amount), ("@note", data.note),
-                ("@projectId", data.ProjectId), ("@executorId", data.ExecutorId));
+                ("@date", SqlValues.Date(data.Date)), ("@amount", SqlValues.Money(data.Amount)), ("@note", data.note),
+                ("@projectId", SqlValues.Id(data.ProjectId)), ("@executorId", SqlValues.Id(data.ExecutorId)));
         }
         public static bool UpdatePayment(PaymentModel data)
         {
             return DB.Execute("EXEC UpdatePayment @date, @amount, @note, @projectId, @executorId, @id",
-                ("@date", data.Date), ("@amount", data.Amount), ("@note", data.note),
-                ("@projectId", data.ProjectId), ("@executorId", data.ExecutorId), ("@id", data.Id));
+                ("@date", SqlValues.Date(data.Date)), ("@amount", SqlValues.Money(data.Amount)), ("@note", data.note),
+                ("@projectId", SqlValues.Id(data.ProjectId)), ("@executorId", SqlValues.Id(data.ExecutorId)), ("@id", SqlValues.Id(data.Id)));
         }
+        /// <summary>
+        /// A project's allocated amount and what has been paid against it so far,
+        /// not counting the voucher being edited (excludeVoucherId).
+        /// </summary>
+        public static (decimal Allocated, decimal Paid)? GetProjectSpending(string projectId, string? excludeVoucherId = null)
+        {
+            DataTable? dt = DB.LoadData(@"
+                SELECT p.AllocatedAmount,
+                       (SELECT ISNULL(SUM(v.Amount), 0) FROM PaymentVoucher v
+                        WHERE v.ProjectID = p.ID AND (@excludeId IS NULL OR v.id <> @excludeId)) AS Paid
+                FROM Project p WHERE p.ID = @projectId",
+                ("@projectId", SqlValues.Id(projectId)), ("@excludeId", SqlValues.OptionalId(excludeVoucherId)));
+            if (dt == null || dt.Rows.Count == 0)
+                return null;
+            return ((decimal)dt.Rows[0]["AllocatedAmount"], (decimal)dt.Rows[0]["Paid"]);
+        }
+
+        public static bool ExceedsAllocation(decimal allocated, decimal paidSoFar, decimal amount) =>
+            paidSoFar + amount > allocated;
+
         public static bool DeletePayment(string id)
         {
-            return DB.Execute("EXEC DeletePayment @id", ("@id", id));
+            return DB.Execute("EXEC DeletePayment @id", ("@id", SqlValues.Id(id)));
         }
     }
 }

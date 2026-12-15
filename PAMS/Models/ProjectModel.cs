@@ -59,19 +59,19 @@ namespace PAMS.Models
         public static bool AddProject(ProjectModel project)
         {
             return DB.Execute("EXEC AddProject @name, @type, @date, @amount, @benid, @userId",
-                ("@name", project.Name), ("@type", project.Type), ("@date", project.StartDate),
-                ("@amount", project.AllocatedAmount), ("@benid", project.BeneficiaryID), ("@userId", project.UserID));
+                ("@name", project.Name), ("@type", byte.Parse(project.Type)), ("@date", SqlValues.Date(project.StartDate)),
+                ("@amount", SqlValues.Money(project.AllocatedAmount)), ("@benid", SqlValues.Id(project.BeneficiaryID)), ("@userId", SqlValues.Id(project.UserID)));
         }
         public static bool UpdateProject(ProjectModel project)
         {
             // Named arguments match the stored procedure's parameter names.
             return DB.Execute("EXEC UpdateProject @name = @name, @type = @type, @date = @date, @amount = @amount, @benid = @benid, @Id = @Id",
-                ("@name", project.Name), ("@type", project.Type), ("@date", project.StartDate),
-                ("@amount", project.AllocatedAmount), ("@benid", project.BeneficiaryID), ("@Id", project.Id));
+                ("@name", project.Name), ("@type", byte.Parse(project.Type)), ("@date", SqlValues.Date(project.StartDate)),
+                ("@amount", SqlValues.Money(project.AllocatedAmount)), ("@benid", SqlValues.Id(project.BeneficiaryID)), ("@Id", SqlValues.Id(project.Id)));
         }
         public static bool DeleteProject(string projectId)
         {
-            return DB.Execute("EXEC DeleteProject @Id = @Id", ("@Id", projectId));
+            return DB.Execute("EXEC DeleteProject @Id = @Id", ("@Id", SqlValues.Id(projectId)));
 
         }
     }

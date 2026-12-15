@@ -26,17 +26,17 @@ namespace PAMS.Models
         public static bool AddReceipt(ReceiptModel data)
         {
             return DB.Execute("EXEC AddReceipt @date, @amount, @notes, @projectId",
-                ("@date", data.Date), ("@amount", data.Amount), ("@notes", data.Notes), ("@projectId", data.ProjectId));
+                ("@date", SqlValues.Date(data.Date)), ("@amount", SqlValues.Money(data.Amount)), ("@notes", data.Notes), ("@projectId", SqlValues.Id(data.ProjectId)));
         }
         public static bool UpdateReceipt(ReceiptModel data)
         {
             return DB.Execute("EXEC UpdateReceipt @date, @amount, @notes, @projectId, @id",
-                ("@date", data.Date), ("@amount", data.Amount), ("@notes", data.Notes),
-                ("@projectId", data.ProjectId), ("@id", data.Id));
+                ("@date", SqlValues.Date(data.Date)), ("@amount", SqlValues.Money(data.Amount)), ("@notes", data.Notes),
+                ("@projectId", SqlValues.Id(data.ProjectId)), ("@id", SqlValues.Id(data.Id)));
         }
         public static bool DeleteReceipt(string id)
         {
-            return DB.Execute("EXEC DeleteReceipt @id", ("@id", id));
+            return DB.Execute("EXEC DeleteReceipt @id", ("@id", SqlValues.Id(id)));
         }
     }
 }

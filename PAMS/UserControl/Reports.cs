@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using System.Globalization;
 using PAMS.Models;
 namespace PAMS
 {
@@ -39,14 +40,14 @@ namespace PAMS
         {
             checkBox1.Checked = false;
             checkBox1.Visible = comboBox1.SelectedIndex == 1;
-            dataGridView1.DataSource = Report.ReportData(dateTimePicker1.Value.ToString("yyyy-MM-dd"), dateTimePicker2.Value.ToString("yyyy-MM-dd"), comboBox1.SelectedIndex);
+            dataGridView1.DataSource = Report.ReportData(dateTimePicker1.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), dateTimePicker2.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), comboBox1.SelectedIndex);
         }
 
         private void checkBox1_CheckedChanged(object sender, EventArgs e)
         {
                 dataGridView1.DataSource = checkBox1.Checked? 
-                Report.ReportData(dateTimePicker1.Value.ToString("yyyy-MM-dd"), dateTimePicker2.Value.ToString("yyyy-MM-dd"), -1):
-                Report.ReportData(dateTimePicker1.Value.ToString("yyyy-MM-dd"), dateTimePicker2.Value.ToString("yyyy-MM-dd"), comboBox1.SelectedIndex);
+                Report.ReportData(dateTimePicker1.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), dateTimePicker2.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), -1):
+                Report.ReportData(dateTimePicker1.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), dateTimePicker2.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), comboBox1.SelectedIndex);
         }
 
         private void dateTimePicker2_ValueChanged(object sender, EventArgs e)
