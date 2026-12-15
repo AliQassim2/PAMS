@@ -35,6 +35,7 @@ namespace PAMS
             if (user.Authenticate(username,password))
             {
                 throttle.RecordSuccess(username);
+                DB.CurrentUserId = int.Parse(user.Id);
 
                 // The seeded account still has its default password: make the user choose a new one first.
                 if (password == schemaDB.DefaultAdminPassword)

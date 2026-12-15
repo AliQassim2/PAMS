@@ -15,9 +15,33 @@ namespace PAMS.environment
         public static Action<string, string, MessageBoxIcon> Notify { get; set; } =
             (message, title, icon) => MessageBox.Show(message, title, MessageBoxButtons.OK, icon);
 
+        /// <summary>Id of the logged-in user; written to SESSION_CONTEXT so the audit triggers can record who made a change.</summary>
+        public static int? CurrentUserId { get; set; }
+
         private static SqlConnection GetConnection()
         {
             return new SqlConnection(ConnectionString);
+        }
+
+        private static SqlConnection OpenConnection()
+        {
+            var conn = GetConnection();
+            conn.Open();
+            SetSessionUser(conn, CurrentUserId);
+            return conn;
+        }
+
+        internal static void SetSessionUser(System.Data.Common.DbConnection conn, int? userId)
+        {
+            if (userId is null)
+                return;
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "EXEC sp_set_session_context @key = N'user_id', @value = @uid";
+            var p = cmd.CreateParameter();
+            p.ParameterName = "@uid";
+            p.Value = userId.Value;
+            cmd.Parameters.Add(p);
+            cmd.ExecuteNonQuery();
         }
 
         private static SqlCommand BuildCommand(string query, SqlConnection conn, (string Name, object? Value)[] parameters)
@@ -32,8 +56,7 @@ namespace PAMS.environment
         {
             try
             {
-                using SqlConnection conn = GetConnection();
-                conn.Open();
+                using SqlConnection conn = OpenConnection();
             }
             catch (SqlException ex)
             {
@@ -47,7 +70,7 @@ namespace PAMS.environment
         {
             try
             {
-                using SqlConnection conn = GetConnection();
+                using SqlConnection conn = OpenConnection();
                 using SqlCommand cmd = BuildCommand(query, conn, parameters);
                 using SqlDataAdapter adapter = new SqlDataAdapter(cmd);
                 DataTable dt = new DataTable();
@@ -65,8 +88,7 @@ namespace PAMS.environment
         {
             try
             {
-                using SqlConnection conn = GetConnection();
-                conn.Open();
+                using SqlConnection conn = OpenConnection();
                 using SqlCommand cmd = BuildCommand(query, conn, parameters);
                 cmd.ExecuteNonQuery();
             }
@@ -97,8 +119,7 @@ namespace PAMS.environment
         {
             try
             {
-                using SqlConnection conn = GetConnection();
-                conn.Open();
+                using SqlConnection conn = OpenConnection();
                 using SqlCommand cmd = BuildCommand(query, conn, parameters);
                 using SqlDataReader reader = cmd.ExecuteReader();
                 return reader.Read();

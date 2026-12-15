@@ -221,3 +221,136 @@ RETURNS TABLE AS RETURN
     WHERE StartDate BETWEEN @fromdate AND @todate
     GROUP BY BeneficiaryID;
 GO
+
+-- =============================================================
+-- Audit log
+-- Every insert/update/delete on the main tables is recorded by a trigger.
+-- The app puts the logged-in user's id in SESSION_CONTEXT('user_id') on each
+-- connection (DB.cs / AppDbContext), so the trigger knows who did it.
+-- The log is append-only: updates and deletes on it are refused.
+-- =============================================================
+
+CREATE TABLE AuditLog (
+    id        BIGINT IDENTITY(1,1) PRIMARY KEY,
+    At        DATETIME2(0)  NOT NULL CONSTRAINT DF_AuditLog_At DEFAULT SYSDATETIME(),
+    UserID    INT           NULL,          -- no FK: the log must survive user deletion
+    [Action]  NVARCHAR(10)  NOT NULL,      -- INSERT / UPDATE / DELETE
+    TableName NVARCHAR(50)  NOT NULL,
+    RecordID  INT           NOT NULL,
+    OldValues NVARCHAR(MAX) NULL,          -- JSON
+    NewValues NVARCHAR(MAX) NULL           -- JSON
+);
+GO
+
+CREATE TRIGGER trg_AuditLog_ReadOnly ON AuditLog INSTEAD OF UPDATE, DELETE
+AS
+    THROW 50001, N'سجل التدقيق لا يمكن تعديله او حذفه', 1;
+GO
+
+CREATE TRIGGER trg_Project_Audit ON Project AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    INSERT INTO AuditLog (UserID, [Action], TableName, RecordID, OldValues, NewValues)
+    SELECT CAST(SESSION_CONTEXT(N'user_id') AS INT),
+           CASE WHEN i.ID IS NOT NULL AND d.ID IS NOT NULL THEN N'UPDATE' WHEN i.ID IS NOT NULL THEN N'INSERT' ELSE N'DELETE' END,
+           N'Project', COALESCE(i.ID, d.ID),
+           (SELECT x.* FROM deleted x  WHERE x.ID = d.ID FOR JSON PATH, WITHOUT_ARRAY_WRAPPER),
+           (SELECT x.* FROM inserted x WHERE x.ID = i.ID FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)
+    FROM inserted i FULL OUTER JOIN deleted d ON i.ID = d.ID;
+END
+GO
+
+CREATE TRIGGER trg_PaymentVoucher_Audit ON PaymentVoucher AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    INSERT INTO AuditLog (UserID, [Action], TableName, RecordID, OldValues, NewValues)
+    SELECT CAST(SESSION_CONTEXT(N'user_id') AS INT),
+           CASE WHEN i.id IS NOT NULL AND d.id IS NOT NULL THEN N'UPDATE' WHEN i.id IS NOT NULL THEN N'INSERT' ELSE N'DELETE' END,
+           N'PaymentVoucher', COALESCE(i.id, d.id),
+           (SELECT x.* FROM deleted x  WHERE x.id = d.id FOR JSON PATH, WITHOUT_ARRAY_WRAPPER),
+           (SELECT x.* FROM inserted x WHERE x.id = i.id FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)
+    FROM inserted i FULL OUTER JOIN deleted d ON i.id = d.id;
+END
+GO
+
+CREATE TRIGGER trg_ReceiptVoucher_Audit ON ReceiptVoucher AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    INSERT INTO AuditLog (UserID, [Action], TableName, RecordID, OldValues, NewValues)
+    SELECT CAST(SESSION_CONTEXT(N'user_id') AS INT),
+           CASE WHEN i.id IS NOT NULL AND d.id IS NOT NULL THEN N'UPDATE' WHEN i.id IS NOT NULL THEN N'INSERT' ELSE N'DELETE' END,
+           N'ReceiptVoucher', COALESCE(i.id, d.id),
+           (SELECT x.* FROM deleted x  WHERE x.id = d.id FOR JSON PATH, WITHOUT_ARRAY_WRAPPER),
+           (SELECT x.* FROM inserted x WHERE x.id = i.id FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)
+    FROM inserted i FULL OUTER JOIN deleted d ON i.id = d.id;
+END
+GO
+
+CREATE TRIGGER trg_Beneficiaries_Audit ON Beneficiaries AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    INSERT INTO AuditLog (UserID, [Action], TableName, RecordID, OldValues, NewValues)
+    SELECT CAST(SESSION_CONTEXT(N'user_id') AS INT),
+           CASE WHEN i.id IS NOT NULL AND d.id IS NOT NULL THEN N'UPDATE' WHEN i.id IS NOT NULL THEN N'INSERT' ELSE N'DELETE' END,
+           N'Beneficiaries', COALESCE(i.id, d.id),
+           (SELECT x.* FROM deleted x  WHERE x.id = d.id FOR JSON PATH, WITHOUT_ARRAY_WRAPPER),
+           (SELECT x.* FROM inserted x WHERE x.id = i.id FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)
+    FROM inserted i FULL OUTER JOIN deleted d ON i.id = d.id;
+END
+GO
+
+CREATE TRIGGER trg_Executors_Audit ON Executors AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    INSERT INTO AuditLog (UserID, [Action], TableName, RecordID, OldValues, NewValues)
+    SELECT CAST(SESSION_CONTEXT(N'user_id') AS INT),
+           CASE WHEN i.id IS NOT NULL AND d.id IS NOT NULL THEN N'UPDATE' WHEN i.id IS NOT NULL THEN N'INSERT' ELSE N'DELETE' END,
+           N'Executors', COALESCE(i.id, d.id),
+           (SELECT x.* FROM deleted x  WHERE x.id = d.id FOR JSON PATH, WITHOUT_ARRAY_WRAPPER),
+           (SELECT x.* FROM inserted x WHERE x.id = i.id FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)
+    FROM inserted i FULL OUTER JOIN deleted d ON i.id = d.id;
+END
+GO
+
+-- Users: the password hash is deliberately left out of the log.
+CREATE TRIGGER trg_Users_Audit ON Users AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    INSERT INTO AuditLog (UserID, [Action], TableName, RecordID, OldValues, NewValues)
+    SELECT CAST(SESSION_CONTEXT(N'user_id') AS INT),
+           CASE WHEN i.ID IS NOT NULL AND d.ID IS NOT NULL THEN N'UPDATE' WHEN i.ID IS NOT NULL THEN N'INSERT' ELSE N'DELETE' END,
+           N'Users', COALESCE(i.ID, d.ID),
+           (SELECT x.ID, x.Name, x.Username, x.[Type], x.Who_added FROM deleted x  WHERE x.ID = d.ID FOR JSON PATH, WITHOUT_ARRAY_WRAPPER),
+           (SELECT x.ID, x.Name, x.Username, x.[Type], x.Who_added FROM inserted x WHERE x.ID = i.ID FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)
+    FROM inserted i FULL OUTER JOIN deleted d ON i.ID = d.ID;
+END
+GO
+
+CREATE VIEW infoAuditLog AS
+SELECT  a.id, a.At, ISNULL(u.Username, N'النظام') AS Username,
+        CASE a.[Action] WHEN N'INSERT' THEN N'اضافة' WHEN N'UPDATE' THEN N'تعديل' ELSE N'حذف' END AS ActionName,
+        a.[Action], a.TableName, a.RecordID, a.OldValues, a.NewValues
+FROM AuditLog a
+LEFT JOIN Users u ON u.ID = a.UserID;
+GO
+
+-- =============================================================
+-- Dashboard: money per project
+-- =============================================================
+
+CREATE VIEW ProjectBalances AS
+SELECT  p.ID, p.Name, b.Name AS BeneficiaryName, p.AllocatedAmount,
+        ISNULL(pay.Total, 0) AS Paid,
+        ISNULL(rec.Total, 0) AS Received,
+        p.AllocatedAmount - ISNULL(pay.Total, 0) AS Remaining
+FROM Project p
+JOIN Beneficiaries b ON b.id = p.BeneficiaryID
+OUTER APPLY (SELECT SUM(Amount) AS Total FROM PaymentVoucher v WHERE v.ProjectID = p.ID) pay
+OUTER APPLY (SELECT SUM(Amount) AS Total FROM ReceiptVoucher v WHERE v.ProjectID = p.ID) rec;
+GO

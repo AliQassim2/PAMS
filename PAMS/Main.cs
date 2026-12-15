@@ -1,4 +1,5 @@
-﻿using PAMS.Models;
+﻿using PAMS.environment;
+using PAMS.Models;
 
 namespace PAMS
 {
@@ -35,6 +36,8 @@ namespace PAMS
                     MessageBox.Show("نوع المستخدم غير معروف.");
                     return;
             }
+            // Audit log and backups are admin-only.
+            label_audit.Visible = label_backup.Visible = currentUser.Role.CanManageUsers();
         }
 
 
@@ -90,6 +93,39 @@ namespace PAMS
             Payment.LoadData();
             Payment.Visible = true;
             beneficiaries1.Visible = projects1.Visible = Report.Visible = receiptVouchers1.Visible = account1.Visible = false;
+        }
+
+        private void label_dashboard_Click(object? sender, EventArgs e)
+        {
+            using var dashboard = new DashboardForm();
+            dashboard.ShowDialog(this);
+        }
+
+        private void label_audit_Click(object? sender, EventArgs e)
+        {
+            using var audit = new AuditLogForm();
+            audit.ShowDialog(this);
+        }
+
+        private void label_backup_Click(object? sender, EventArgs e)
+        {
+            if (MessageBox.Show("هل تريد اخذ نسخة احتياطية كاملة من قاعدة البيانات الان؟", "نسخة احتياطية",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+            try
+            {
+                Cursor = Cursors.WaitCursor;
+                string path = BackupService.BackupNow();
+                MessageBox.Show($"تم حفظ النسخة الاحتياطية على خادم قاعدة البيانات:\n{path}", "نجاح", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "فشل النسخ الاحتياطي", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                Cursor = Cursors.Default;
+            }
         }
     }
 }
