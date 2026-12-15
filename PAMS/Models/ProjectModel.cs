@@ -49,9 +49,8 @@ namespace PAMS.Models
             BeneficiaryID = data.Rows[0]["BeneficiaryID"].ToString();
             UserID = data.Rows[0]["add_by"].ToString();
             CreatedAt = data.Rows[0]["CreatedAt"].ToString();
-            BeneficiaryName = data.Rows[0]["BeneficiaryName"].ToString();
+            BeneficiaryName = data.Rows[0]["BeneficiarieName"].ToString();
             UsernameAdded = data.Rows[0]["UsernameAdded"].ToString();
-            WhoAdded = data.Rows[0]["WhoAdded"].ToString();
         }
         public static DataTable GetAllProjects()
         {

@@ -26,8 +26,8 @@ namespace PAMS.environment
                     Environment.Exit(1);
                 }
                 CreateDatabase();
+                AlterCollation(); // before the script, so new text columns get the Arabic collation
                 ExecuteSqlScript();
-                AlterCollation();
                 AddAdmin();
             }
         }
