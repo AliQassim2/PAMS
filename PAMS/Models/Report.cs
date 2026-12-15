@@ -35,7 +35,7 @@ namespace PAMS.Models
             {
                 query = @"
                     DECLARE @type TINYINT = 1;
-                    SELECT e.name,t.[Totle amount] FROM Executors as e 
+                    SELECT e.Name,t.[Totle amount] FROM Executors as e 
 	                    join dbo.PaymentVouchersTotle(@fromdate, @todate, @type) as t   on t.ID = e.id;
                 ";
             }

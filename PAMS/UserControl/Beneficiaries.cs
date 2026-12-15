@@ -10,7 +10,7 @@ namespace PAMS
         private UserRole role = UserRole.Observer;
         public Beneficiaries()
         {
-            InitializeComponent();
+            InitializeComponent();
         }
 
         public void GetCurrentUser(UserModel user)
@@ -50,7 +50,7 @@ namespace PAMS
             }
            
             string Id = gridView1.GetRowCellValue(gridView1.FocusedRowHandle, "id")?.ToString(),
-             Name = gridView1.GetRowCellValue(gridView1.FocusedRowHandle, "name")?.ToString();
+             Name = gridView1.GetRowCellValue(gridView1.FocusedRowHandle, "Name")?.ToString();
             DialogResult result = MessageBox.Show($"هل انت متاكد من حذف الجهة   {Name}؟", "تاكيد الحذف", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (result == DialogResult.Yes)
             { 
@@ -101,7 +101,7 @@ namespace PAMS
         private void button2_Click(object sender, EventArgs e)
         {
             string id = gridView1.GetRowCellValue(gridView1.FocusedRowHandle, "id")?.ToString(),
-             name = gridView1.GetRowCellValue(gridView1.FocusedRowHandle, "name")?.ToString();
+             name = gridView1.GetRowCellValue(gridView1.FocusedRowHandle, "Name")?.ToString();
             if (checkBox1.Checked)
             {
                 List<string> labels = ["اسم الجهة المنفذة"];
