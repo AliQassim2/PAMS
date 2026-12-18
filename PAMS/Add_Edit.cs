@@ -23,6 +23,7 @@ namespace PAMS
 
         public Add_Edit(string table, List<string> Labels, List<string> value , string id = "" , string idUser="")
         {
+            StartPosition = FormStartPosition.CenterParent; // open over the main window, not on the primary monitor
             Table = table;
             ID = id;
             currentUser=idUser;

@@ -24,13 +24,15 @@ namespace PAMS
             RightToLeft = RightToLeft.Yes;
             RightToLeftLayout = true;
             StartPosition = FormStartPosition.CenterParent;
-            Size = new Size(1000, 640);
+            Size = new Size(1120, 640);
             Font = new Font("Segoe UI", 10);
             cards.FlowDirection = FlowDirection.RightToLeft;
 
             Controls.Add(grid);
             Controls.Add(cards);
             Load += (_, _) => LoadData();
+            // Six cards must fit on one row.
+            cards.WrapContents = false;
             grid.DataBindingComplete += (_, _) => HighlightOverBudget();
         }
 
@@ -63,7 +65,7 @@ namespace PAMS
 
         private void AddCard(string title, string value, Color? back = null)
         {
-            var card = new Panel { Width = 150, Height = 90, Margin = new Padding(6), BackColor = back ?? Color.AliceBlue, BorderStyle = BorderStyle.FixedSingle };
+            var card = new Panel { Width = 160, Height = 90, Margin = new Padding(6), BackColor = back ?? Color.AliceBlue, BorderStyle = BorderStyle.FixedSingle };
             card.Controls.Add(new Label { Text = value, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 16, FontStyle.Bold) });
             card.Controls.Add(new Label { Text = title, Dock = DockStyle.Top, Height = 28, TextAlign = ContentAlignment.MiddleCenter });
             cards.Controls.Add(card);
@@ -71,6 +73,7 @@ namespace PAMS
 
         private void HighlightOverBudget()
         {
+            grid.ClearSelection(); // a selected row would hide the highlight
             foreach (DataGridViewRow row in grid.Rows)
                 if (row.Cells["Remaining"].Value is decimal remaining && remaining < 0)
                     row.DefaultCellStyle.BackColor = Color.MistyRose;

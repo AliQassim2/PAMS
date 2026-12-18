@@ -36,7 +36,8 @@ namespace PAMS.environment
                 Width = 1000,
                 Height = 760,
                 RightToLeft = RightToLeft.Yes,
-                RightToLeftLayout = true
+                RightToLeftLayout = true,
+                StartPosition = FormStartPosition.CenterParent
             };
             preview.ShowDialog(owner);
         }

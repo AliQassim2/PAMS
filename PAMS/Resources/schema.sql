@@ -232,7 +232,7 @@ GO
 
 CREATE TABLE AuditLog (
     id        BIGINT IDENTITY(1,1) PRIMARY KEY,
-    At        DATETIME2(0)  NOT NULL CONSTRAINT DF_AuditLog_At DEFAULT SYSDATETIME(),
+    At        DATETIME2(0)  NOT NULL CONSTRAINT DF_AuditLog_At DEFAULT SYSUTCDATETIME(), -- UTC: the server may run in another time zone (Docker = UTC)
     UserID    INT           NULL,          -- no FK: the log must survive user deletion
     [Action]  NVARCHAR(10)  NOT NULL,      -- INSERT / UPDATE / DELETE
     TableName NVARCHAR(50)  NOT NULL,

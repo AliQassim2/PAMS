@@ -149,6 +149,10 @@ namespace PAMS.Tests
             Assert.Contains(log.AsEnumerable(), r => (string)r["TableName"] == "Beneficiaries" && (string)r["Username"] == "admin");
             Assert.Contains(log.AsEnumerable(), r => (string)r["TableName"] == "PaymentVoucher" && (string)r["ActionName"] == "تعديل");
             Assert.DoesNotContain(log.AsEnumerable(), r => r["NewValues"] is string s && s.Contains("pbkdf2"));
+
+            // Stored in UTC, shown in local time: the newest entry is from just now.
+            var newest = (DateTime)log.Rows[0]["At"];
+            Assert.True(Math.Abs((DateTime.Now - newest).TotalMinutes) < 5, $"audit time {newest} is not local now {DateTime.Now}");
         }
 
         [DbFact]

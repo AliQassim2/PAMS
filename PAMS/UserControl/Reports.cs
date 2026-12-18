@@ -10,7 +10,22 @@ namespace PAMS
             InitializeComponent();
             dateTimePicker1.MaxDate = DateTime.Now.AddDays(-1);
             dateTimePicker2.MaxDate = DateTime.Now;
+            // The designer had fixed dates (2000 → 1 Jul 2025); default to this year up to today.
+            dateTimePicker2.Value = DateTime.Today;
+            dateTimePicker1.Value = new DateTime(DateTime.Today.Year, 1, 1);
+            dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dataGridView1.DataBindingComplete += (_, _) => SetArabicHeaders();
             comboBox1.SelectedIndex = 0;
+        }
+
+        // Every report returns (name, total): give them Arabic headers and a thousands format.
+        private void SetArabicHeaders()
+        {
+            if (dataGridView1.Columns.Count < 2)
+                return;
+            dataGridView1.Columns[0].HeaderText = "الاسم";
+            dataGridView1.Columns[1].HeaderText = "المجموع";
+            dataGridView1.Columns[1].DefaultCellStyle.Format = "N0";
         }
 
         private void textBox1_TextChanged(object sender, EventArgs e)
