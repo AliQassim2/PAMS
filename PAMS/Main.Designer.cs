@@ -29,16 +29,16 @@
         private void InitializeComponent()
         {
             panel1 = new Panel();
-            labelacc = new Label();
+            labelacc = new PAMS.environment.NavItem();
             Title = new Label();
-            label_report = new Label();
-            label_RV = new Label();
-            label_ben_ex = new Label();
-            label_PV = new Label();
-            label_pro = new Label();
-            label_dashboard = new Label();
-            label_audit = new Label();
-            label_backup = new Label();
+            label_report = new PAMS.environment.NavItem();
+            label_RV = new PAMS.environment.NavItem();
+            label_ben_ex = new PAMS.environment.NavItem();
+            label_PV = new PAMS.environment.NavItem();
+            label_pro = new PAMS.environment.NavItem();
+            label_dashboard = new PAMS.environment.NavItem();
+            label_audit = new PAMS.environment.NavItem();
+            label_backup = new PAMS.environment.NavItem();
             beneficiaries1 = new Beneficiaries();
             Payment = new PaymentVouchers();
             Report = new Reports();
@@ -253,14 +253,14 @@
         #endregion
 
         private Panel panel1;
-        private Label label_report;
-        private Label label_RV;
-        private Label label_ben_ex;
-        private Label label_PV;
-        private Label label_pro;
-        private Label label_dashboard;
-        private Label label_audit;
-        private Label label_backup;
+        private PAMS.environment.NavItem label_report;
+        private PAMS.environment.NavItem label_RV;
+        private PAMS.environment.NavItem label_ben_ex;
+        private PAMS.environment.NavItem label_PV;
+        private PAMS.environment.NavItem label_pro;
+        private PAMS.environment.NavItem label_dashboard;
+        private PAMS.environment.NavItem label_audit;
+        private PAMS.environment.NavItem label_backup;
         private Projects userControl11;
         private Beneficiaries beneficiaries1;
         private PaymentVouchers Payment;
@@ -268,7 +268,7 @@
         private Projects projects1;
         private ReceiptVouchers receiptVouchers1;
         private Label Title;
-        private Label labelacc;
+        private PAMS.environment.NavItem labelacc;
         private Account account1;
     }
 }

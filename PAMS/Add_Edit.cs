@@ -33,6 +33,7 @@ namespace PAMS
                 this.Close();
             }
             InitializeComponent();
+            Theme.Apply(this);
 
             labels.AddRange(label1, label2, label3, label4, label5);
             textBoxes.AddRange(textBox1, textBox2, textBox3, textBox4, textBox5);

@@ -22,10 +22,10 @@ namespace PAMS
         {
             using(AppDbContext context = new AppDbContext())
             {
-                gridControl1.DataSource = context.Beneficiaries.ToList();
+                grid.DataSource = context.Beneficiaries.ToList();
             }
-            gridView1.Columns["id"].Visible = false;
-            gridView1.Columns["Name"].Caption = "اسم الجهة المستفيدة";
+            grid.Columns["id"].Visible = false;
+            grid.Columns["Name"].HeaderText = "اسم الجهة المستفيدة";
             button1.Visible = button2.Visible = button3.Visible = role.CanEdit();
 
         }
@@ -33,9 +33,9 @@ namespace PAMS
         public void LoadDataExec()
         {
             DataTable dt = ExecutorModel.GetAllExecutor();
-            gridControl1.DataSource = dt;
-            gridView1.Columns["id"].Visible = false;
-            gridView1.Columns["Name"].Caption = "اسم الجهة المنفذة";
+            grid.DataSource = dt;
+            grid.Columns["id"].Visible = false;
+            grid.Columns["Name"].HeaderText = "اسم الجهة المنفذة";
             button1.Visible = button2.Visible = button3.Visible = role.CanEdit();
         }
 
@@ -43,14 +43,14 @@ namespace PAMS
 
         private void button3_Click(object sender, EventArgs e)
         {
-            if (gridView1.FocusedRowHandle < 0)
+            if (!grid.HasSelection)
             {
                 MessageBox.Show("لم يتم اختيار العنصر المراد حذفه", "لم يتم اختيار العنصر", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
            
-            string Id = gridView1.GetRowCellValue(gridView1.FocusedRowHandle, "id")?.ToString(),
-             Name = gridView1.GetRowCellValue(gridView1.FocusedRowHandle, "Name")?.ToString();
+            string Id = grid.SelectedValue("id")?.ToString(),
+             Name = grid.SelectedValue("Name")?.ToString();
             DialogResult result = MessageBox.Show($"هل انت متاكد من حذف الجهة   {Name}؟", "تاكيد الحذف", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (result == DialogResult.Yes)
             { 
@@ -100,8 +100,8 @@ namespace PAMS
 
         private void button2_Click(object sender, EventArgs e)
         {
-            string id = gridView1.GetRowCellValue(gridView1.FocusedRowHandle, "id")?.ToString(),
-             name = gridView1.GetRowCellValue(gridView1.FocusedRowHandle, "Name")?.ToString();
+            string id = grid.SelectedValue("id")?.ToString(),
+             name = grid.SelectedValue("Name")?.ToString();
             if (checkBox1.Checked)
             {
                 List<string> labels = ["اسم الجهة المنفذة"];

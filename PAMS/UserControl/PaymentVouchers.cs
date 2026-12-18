@@ -14,17 +14,15 @@ namespace PAMS
         }
         public void LoadData()
         {
-            gridControl1.DataSource = PaymentModel.GetAllPayments();
-            gridView1.PopulateColumns(); // Optional: ensures columns are created if not using designer
-            gridView1.Columns["id"].Visible = false;
-            gridView1.Columns["ProjectID"].Visible = false;
-            gridView1.Columns["ExecutorID"].Visible = false;
-            gridView1.Columns["Project Name"].Caption = "اسم المشروع";
-            gridView1.Columns["Executor Name"].Caption = "اسم الجهة المنفذة";
-            gridView1.Columns["Date"].Caption = "تاريخ الدفع";
-            gridView1.Columns["Amount"].Caption = "المبلغ المدفوع";
-            gridView1.Columns["Notes"].Caption = "الملاحظات";
-            gridView1.Columns["Date"].Width = gridView1.Columns["Amount"].Width = gridView1.Columns["Executor Name"].Width = 150;
+            grid.DataSource = PaymentModel.GetAllPayments();
+            grid.Columns["id"].Visible = false;
+            grid.Columns["ProjectID"].Visible = false;
+            grid.Columns["ExecutorID"].Visible = false;
+            grid.Columns["Project Name"].HeaderText = "اسم المشروع";
+            grid.Columns["Executor Name"].HeaderText = "اسم الجهة المنفذة";
+            grid.Columns["Date"].HeaderText = "تاريخ الدفع";
+            grid.Columns["Amount"].HeaderText = "المبلغ المدفوع";
+            grid.Columns["Notes"].HeaderText = "الملاحظات";
             button1.Visible = button2.Visible = button3.Visible = role.CanEdit();
         }
         public void GetCurrentUser(UserModel user)
@@ -49,7 +47,7 @@ namespace PAMS
 
         private void button2_Click(object sender, EventArgs e)
         {
-            if (gridView1.FocusedRowHandle < 0)
+            if (!grid.HasSelection)
             {
                 MessageBox.Show("الرجاء تحديد صف واحد على الأقل للتعديل.", "تحذير", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
@@ -60,12 +58,12 @@ namespace PAMS
                 return;
             }
             List<string> labels = new List<string>() { "تاريخ الموصل", "المبلغ", "الملاحضات", "المشروع", "الجهة المنفذة" };
-            string id = gridView1.GetRowCellValue(gridView1.FocusedRowHandle, "id")?.ToString();
-            string date = gridView1.GetRowCellValue(gridView1.FocusedRowHandle, "Date")?.ToString();
-            string amount = gridView1.GetRowCellValue(gridView1.FocusedRowHandle, "Amount")?.ToString();
-            string notes = gridView1.GetRowCellValue(gridView1.FocusedRowHandle, "Notes")?.ToString();
-            string projectID = gridView1.GetRowCellValue(gridView1.FocusedRowHandle, "ProjectID")?.ToString();
-            string executorID = gridView1.GetRowCellValue(gridView1.FocusedRowHandle, "ExecutorID")?.ToString();
+            string id = grid.SelectedValue("id")?.ToString();
+            string date = grid.SelectedValue("Date")?.ToString();
+            string amount = grid.SelectedValue("Amount")?.ToString();
+            string notes = grid.SelectedValue("Notes")?.ToString();
+            string projectID = grid.SelectedValue("ProjectID")?.ToString();
+            string executorID = grid.SelectedValue("ExecutorID")?.ToString();
             List<string> values = new List<string>() { date, amount, notes, projectID, executorID };
             Add_Edit edit = new("PaymentVouchers", labels, values, id);
             edit.ShowDialog();
@@ -74,13 +72,13 @@ namespace PAMS
 
         private void button3_Click(object sender, EventArgs e)
         {
-            if (gridView1.FocusedRowHandle < 0)
+            if (!grid.HasSelection)
             {
                 MessageBox.Show("الرجاء تحديد صف واحد على الأقل للحذف.", "تحذير", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            string id = gridView1.GetRowCellValue(gridView1.FocusedRowHandle, "id")?.ToString();
-            string projectName = gridView1.GetRowCellValue(gridView1.FocusedRowHandle, "Project Name")?.ToString();
+            string id = grid.SelectedValue("id")?.ToString();
+            string projectName = grid.SelectedValue("Project Name")?.ToString();
             DialogResult result = MessageBox.Show($"هل أنت متأكد أنك تريد حذف السجل الخاص بالمشروع '{projectName}'؟", "تأكيد الحذف", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (result == DialogResult.Yes)
             {
@@ -98,12 +96,12 @@ namespace PAMS
 
         private void buttonPrint_Click(object sender, EventArgs e)
         {
-            if (gridView1.FocusedRowHandle < 0)
+            if (!grid.HasSelection)
             {
                 MessageBox.Show("الرجاء تحديد السند المراد طباعته.", "تحذير", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            object Cell(string column) => gridView1.GetRowCellValue(gridView1.FocusedRowHandle, column);
+            object Cell(string column) => grid.SelectedValue(column);
             var data = new VoucherPrintData(
                 IsPayment: true,
                 Number: Cell("id")?.ToString() ?? "",

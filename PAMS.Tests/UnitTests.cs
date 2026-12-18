@@ -212,4 +212,32 @@ namespace PAMS.Tests
             Assert.Equal(1, totals.OverBudget);
         }
     }
+
+    public class DataGridSearchTests
+    {
+        private static DataTable Sample()
+        {
+            var t = new DataTable();
+            t.Columns.Add("Name", typeof(string));
+            t.Columns.Add("Amount", typeof(decimal));
+            t.Rows.Add("ترميم مدرسة النور", 25000000m);
+            t.Rows.Add("حفر بئر ماء", 4000000m);
+            t.Rows.Add("O'Brien [test] 50%", 1m);
+            return t;
+        }
+
+        [Theory]
+        [InlineData("مدرسة", 1)]
+        [InlineData("4000000", 1)]
+        [InlineData("O'Brien", 1)]
+        [InlineData("[test]", 1)]
+        [InlineData("50%", 1)]
+        [InlineData("غير موجود", 0)]
+        public void Row_filter_matches_any_column_and_escapes_special_characters(string text, int expected)
+        {
+            var table = Sample();
+            table.DefaultView.RowFilter = PamsGrid.BuildRowFilter(table, text);
+            Assert.Equal(expected, table.DefaultView.Count);
+        }
+    }
 }

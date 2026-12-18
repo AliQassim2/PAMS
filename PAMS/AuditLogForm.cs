@@ -1,4 +1,5 @@
 using System.Data;
+using PAMS.environment;
 using PAMS.Models;
 
 namespace PAMS
@@ -49,6 +50,10 @@ namespace PAMS
             Controls.Add(grid);
             Controls.Add(filters);
             Load += (_, _) => LoadData();
+            Theme.Apply(this);
+            filters.BackColor = Theme.Background;
+            filters.Height = 56;
+            filters.Padding = new Padding(14, 9, 14, 6);
         }
 
         private void LoadData()

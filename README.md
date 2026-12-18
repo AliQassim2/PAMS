@@ -1,6 +1,6 @@
 # PAMS — Projects & Payments Management System
 
-> نظام لإدارة المشاريع والجهات المستفيدة والمنفذة، وتسجيل سندات الصرف والقبض وطباعتها، مع تقارير مالية ولوحة معلومات وسجل تدقيق. واجهة عربية بالكامل (WinForms + DevExpress) وقاعدة بيانات SQL Server.
+> نظام لإدارة المشاريع والجهات المستفيدة والمنفذة، وتسجيل سندات الصرف والقبض وطباعتها، مع تقارير مالية ولوحة معلومات وسجل تدقيق. واجهة عربية بالكامل (WinForms بتصميم عصري، بدون مكتبات مدفوعة) وقاعدة بيانات SQL Server.
 
 PAMS is a Windows desktop application for an organisation that funds projects. It tracks each project, its
 beneficiary and the money allocated to it, plus every payment voucher (سند صرف) and receipt voucher (سند قبض)
@@ -38,7 +38,7 @@ recorded against it. It prints vouchers, shows a dashboard of balances, and keep
 | | |
 |---|---|
 | Language / runtime | C#, .NET 10 (`net10.0-windows`) |
-| UI | Windows Forms + DevExpress WinForms 25.1 (grids) |
+| UI | Windows Forms only, no paid libraries: a shared `Theme` (teal accent, Segoe UI, rounded buttons) and `PamsGrid`, a styled `DataGridView` with search |
 | Database | SQL Server 2022 (local install or Docker), with views, stored procedures, table functions and triggers |
 | Data access | ADO.NET (`Microsoft.Data.SqlClient`), fully parameterised; EF Core for beneficiaries |
 | Security | PBKDF2-SHA256 with 100k iterations and a per-user salt; login lockout; forced change of the default password |
@@ -101,7 +101,6 @@ The first login asks you to choose a new password.
 ### 2. Build & run
 
 Requirements: Windows and the .NET 10 SDK. For the WinForms designer use Visual Studio 2026 (the first version with .NET 10 support).
-DevExpress needs a licence for design-time use.
 
 ```powershell
 dotnet build PAMS.sln

@@ -49,6 +49,7 @@ namespace PAMS
             layout.Controls.Add(buttons, 0, 3);
             layout.SetColumnSpan(buttons, 2);
             Controls.Add(layout);
+            Theme.Apply(this);
         }
 
         /// <summary>Returns an error message, or empty when the new password is acceptable.</summary>

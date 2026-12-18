@@ -31,10 +31,8 @@
             buttonAdd = new Button();
             buttonEdit = new Button();
             buttonDelete = new Button();
-            gridControl1 = new DevExpress.XtraGrid.GridControl();
-            gridView1 = new DevExpress.XtraGrid.Views.Grid.GridView();
-            ((System.ComponentModel.ISupportInitialize)gridControl1).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)gridView1).BeginInit();
+            grid = new PAMS.environment.PamsGrid();
+            ((System.ComponentModel.ISupportInitialize)grid).BeginInit();
             SuspendLayout();
             // 
             // buttonAdd
@@ -67,33 +65,24 @@
             buttonDelete.UseVisualStyleBackColor = true;
             buttonDelete.Click += button3_Click;
             // 
-            // gridControl1
+            // grid
             // 
-            gridControl1.Location = new Point(1, 117);
-            gridControl1.MainView = gridView1;
-            gridControl1.Name = "gridControl1";
-            gridControl1.Size = new Size(1004, 690);
-            gridControl1.TabIndex = 5;
-            gridControl1.ViewCollection.AddRange(new DevExpress.XtraGrid.Views.Base.BaseView[] { gridView1 });
-            // 
-            // gridView1
-            // 
-            gridView1.GridControl = gridControl1;
-            gridView1.Name = "gridView1";
-            gridView1.OptionsPrint.PrintFilterInfo = true;
+            grid.Location = new Point(1, 117);
+            grid.Name = "grid";
+            grid.Size = new Size(1004, 690);
+            grid.TabIndex = 5;
             // 
             // Projects
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            Controls.Add(gridControl1);
+            Controls.Add(grid);
             Controls.Add(buttonDelete);
             Controls.Add(buttonEdit);
             Controls.Add(buttonAdd);
             Name = "Projects";
             Size = new Size(1004, 810);
-            ((System.ComponentModel.ISupportInitialize)gridControl1).EndInit();
-            ((System.ComponentModel.ISupportInitialize)gridView1).EndInit();
+            ((System.ComponentModel.ISupportInitialize)grid).EndInit();
             ResumeLayout(false);
         }
 
@@ -101,7 +90,6 @@
         private Button buttonAdd;
         private Button buttonEdit;
         private Button buttonDelete;
-        private DevExpress.XtraGrid.GridControl gridControl1;
-        private DevExpress.XtraGrid.Views.Grid.GridView gridView1;
+        private PAMS.environment.PamsGrid grid;
     }
 }
