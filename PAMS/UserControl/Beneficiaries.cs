@@ -100,6 +100,11 @@ namespace PAMS
 
         private void button2_Click(object sender, EventArgs e)
         {
+            if (!grid.HasSelection)
+            {
+                MessageBox.Show("الرجاء تحديد الجهة المراد تعديلها", "لم يتم اختيار العنصر", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             string id = grid.SelectedValue("id")?.ToString(),
              name = grid.SelectedValue("Name")?.ToString();
             if (checkBox1.Checked)

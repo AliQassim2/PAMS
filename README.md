@@ -42,7 +42,7 @@ recorded against it. It prints vouchers, shows a dashboard of balances, and keep
 | Database | SQL Server 2022 (local install or Docker), with views, stored procedures, table functions and triggers |
 | Data access | ADO.NET (`Microsoft.Data.SqlClient`), fully parameterised; EF Core for beneficiaries |
 | Security | PBKDF2-SHA256 with 100k iterations and a per-user salt; login lockout; forced change of the default password |
-| Tests | xUnit: unit tests plus database integration tests against a throwaway DB |
+| Tests | xUnit: unit tests plus database and UI tests against a throwaway DB |
 | CI | GitHub Actions: build + tests on `windows-latest` |
 
 ## Project layout
@@ -119,6 +119,9 @@ Run the database tests against the Docker SQL Server. They create a temporary da
 $env:PAMS_TEST_CONNECTION = "Server=localhost,14333;User ID=sa;Password=<your password>;TrustServerCertificate=True"
 dotnet test
 ```
+
+With the database available, `UiTests` also opens the real windows off-screen: it picks rows, edits, prints and searches.
+Set `PAMS_UI_SHOTS` to a folder to save a picture of each screen.
 
 ## Design notes
 

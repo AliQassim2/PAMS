@@ -15,6 +15,8 @@ namespace PAMS
             dateTimePicker1.Value = new DateTime(DateTime.Today.Year, 1, 1);
             dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dataGridView1.DataBindingComplete += (_, _) => SetArabicHeaders();
+            dataGridView1.DataBindingComplete += (_, _) => dataGridView1.ClearSelection();
+            textBox1.PlaceholderText = "بحث بالاسم";
             comboBox1.SelectedIndex = 0;
         }
 
@@ -33,7 +35,7 @@ namespace PAMS
             dataGridView1.CurrentCell = null;
             if (dataGridView1.DataSource is not DataTable dt)
                 return;
-            dt.DefaultView.RowFilter = $"[Name] like '{EscapeLikeValue(textBox1.Text)}%'";
+            dt.DefaultView.RowFilter = $"[Name] like '%{EscapeLikeValue(textBox1.Text)}%'";
         }
 
         // Escape text for a DataView LIKE filter so quotes or [ * % typed in the search box

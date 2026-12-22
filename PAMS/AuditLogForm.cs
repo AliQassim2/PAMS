@@ -39,7 +39,7 @@ namespace PAMS
             var refresh = new Button { Text = "عرض", AutoSize = true };
             refresh.Click += (_, _) => LoadData();
 
-            var filters = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 44, Padding = new Padding(6), FlowDirection = FlowDirection.RightToLeft };
+            var filters = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 44, Padding = new Padding(6), FlowDirection = FlowDirection.LeftToRight };
             filters.Controls.AddRange([
                 new Label { Text = "من", AutoSize = true, Margin = new Padding(3, 8, 3, 3) }, from,
                 new Label { Text = "الى", AutoSize = true, Margin = new Padding(3, 8, 3, 3) }, to,
@@ -72,6 +72,7 @@ namespace PAMS
             grid.Columns["RecordID"]!.HeaderText = "رقم السجل";
             grid.Columns["OldValues"]!.HeaderText = "القيم السابقة";
             grid.Columns["NewValues"]!.HeaderText = "القيم الجديدة";
+            grid.ClearSelection();
         }
     }
 }

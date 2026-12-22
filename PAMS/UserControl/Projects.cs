@@ -30,7 +30,7 @@ namespace PAMS
             grid.Columns["StartDate"].HeaderText = "تاريخ البدء";
             grid.Columns["AllocatedAmount"].HeaderText = "المبلغ المخصص";
             grid.Columns["BeneficiarieName"].HeaderText = "اسم الجهة المستفيدة";
-            grid.Columns["UsernameAdded"].HeaderText = "اسم المستخدم الذي قام بالاضافة";
+            grid.Columns["UsernameAdded"].HeaderText = "اضيف بواسطة";
             grid.Columns["CreatedAt"].HeaderText = "تاريخ الاضافة";
 
             // Set column widths
@@ -78,7 +78,7 @@ namespace PAMS
                 MessageBox.Show("لا يوجد جهات مستفيدة مسجلة في النظام", "خطا في البيانات", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            List<string> labels = new List<string>() { "اسم المشروع", "نوع المشروع", "تاريخ البداء", "المبلغ المخصص له", "الجهة المستفيدة" };
+            List<string> labels = new List<string>() { "اسم المشروع", "نوع المشروع", "تاريخ البدء", "المبلغ المخصص له", "الجهة المستفيدة" };
             Add_Edit Add = new Add_Edit("Project", labels, [],string.Empty,currentUser);
             Add.ShowDialog();
             LoadData();
@@ -109,7 +109,7 @@ namespace PAMS
                 Amount= grid.SelectedValue("AllocatedAmount") ? .ToString(),
                 BN = grid.SelectedValue("BeneficiaryID")?.ToString();
 
-            List<string> labels = new List<string>() { "اسم المشروع","نوع المشروع","تاريخ البداء","المبلغ المخصص له","الجهة المستفيدة"};
+            List<string> labels = new List<string>() { "اسم المشروع","نوع المشروع","تاريخ البدء","المبلغ المخصص له","الجهة المستفيدة"};
             List<string> values = new List<string>() { ProjectName, ProjectType, StartDate, Amount, BN };
             Add_Edit Edit = new Add_Edit("Project",labels,values,ID ,currentUser);    
             Edit.ShowDialog();

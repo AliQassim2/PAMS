@@ -72,8 +72,8 @@ namespace PAMS.Models
             )
         {
             // `columns` is a fixed list chosen in code (never user input); the id is a parameter.
-            return DB.LoadData($"SELECT {columns} FROM infoUsers where ID <> @currentId AND [Username] <> 'admin'",
-                ("@currentId", currentid));
+            return DB.ToLocalTime(DB.LoadData($"SELECT {columns} FROM infoUsers where ID <> @currentId AND [Username] <> 'admin'",
+                ("@currentId", currentid)), "Created_at")!;
         }
         public static bool AddUser(string name, string username, string password, string type, string? whoAdded)
         {

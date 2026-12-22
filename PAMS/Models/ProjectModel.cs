@@ -54,7 +54,7 @@ namespace PAMS.Models
         }
         public static DataTable GetAllProjects()
         {
-            return DB.LoadData("SELECT * FROM infoProjects");
+            return DB.ToLocalTime(DB.LoadData("SELECT * FROM infoProjects"), "CreatedAt")!;
         }
         public static bool AddProject(ProjectModel project)
         {

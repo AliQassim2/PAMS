@@ -13,7 +13,7 @@ CREATE TABLE Users (
     Username    NVARCHAR(50)  NOT NULL CONSTRAINT UQ_Users_Username UNIQUE,
     [Password]  NVARCHAR(200) NOT NULL,           -- pbkdf2$<iterations>$<salt>$<hash>
     [Type]      TINYINT       NOT NULL CONSTRAINT CK_Users_Type CHECK ([Type] BETWEEN 0 AND 3),
-    Created_at  DATETIME2(0)  NOT NULL CONSTRAINT DF_Users_Created_at DEFAULT SYSDATETIME(),
+    Created_at  DATETIME2(0)  NOT NULL CONSTRAINT DF_Users_Created_at DEFAULT SYSUTCDATETIME(),
     Who_added   INT NULL CONSTRAINT FK_Users_WhoAdded REFERENCES Users(ID)
 );
 GO
@@ -38,7 +38,7 @@ CREATE TABLE Project (
     AllocatedAmount DECIMAL(18, 2) NOT NULL CONSTRAINT CK_Project_Amount CHECK (AllocatedAmount >= 0),
     BeneficiaryID   INT            NOT NULL CONSTRAINT FK_Project_Beneficiary REFERENCES Beneficiaries(id),
     add_by          INT            NOT NULL CONSTRAINT FK_Project_User REFERENCES Users(ID),
-    CreatedAt       DATETIME2(0)   NOT NULL CONSTRAINT DF_Project_CreatedAt DEFAULT SYSDATETIME()
+    CreatedAt       DATETIME2(0)   NOT NULL CONSTRAINT DF_Project_CreatedAt DEFAULT SYSUTCDATETIME()
 );
 GO
 

@@ -1,5 +1,3 @@
-using System.Data;
-
 namespace PAMS.environment
 {
     /// <summary>
@@ -22,17 +20,8 @@ namespace PAMS.environment
             Theme.StyleGrid(this);
         }
 
-        /// <summary>The page's search box, if any; its text is re-applied when the data is reloaded.</summary>
-        [System.ComponentModel.Browsable(false)]
-        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
-        public TextBox? SearchBox { get; set; }
-
-        protected override void OnDataSourceChanged(EventArgs e)
-        {
-            base.OnDataSourceChanged(e);
-            if (SearchBox is { Text.Length: > 0 } box && DataSource is DataTable)
-                Filter(box.Text);
-        }
+        private string filterText = string.Empty;
+        private bool applyingFilter;
 
         /// <summary>True when a row is selected.</summary>
         public bool HasSelection => SelectedRows.Count > 0;
@@ -41,34 +30,47 @@ namespace PAMS.environment
         public object? SelectedValue(string column) =>
             HasSelection && Columns.Contains(column) ? SelectedRows[0].Cells[column].Value : null;
 
-        /// <summary>Shows only rows where some visible cell contains the text (case-insensitive). Empty shows all.</summary>
+        /// <summary>
+        /// Shows only rows where a visible column contains the text, compared with what is on screen
+        /// ("2026/10", "4,000,000") so hidden ids never match. Empty shows all.
+        /// </summary>
         public void Filter(string text)
         {
-            text = text.Trim();
-            if (DataSource is DataTable table)
-            {
-                table.DefaultView.RowFilter = text.Length == 0 ? string.Empty : BuildRowFilter(table, text);
-                return;
-            }
-
-            // Lists (e.g. from EF Core) have no RowFilter: hide rows instead.
-            if (DataSource == null)
-                return;
-            var binding = (CurrencyManager)BindingContext![DataSource];
-            binding.SuspendBinding();
-            foreach (DataGridViewRow row in Rows)
-                row.Visible = text.Length == 0 || row.Cells.Cast<DataGridViewCell>()
-                    .Any(c => c.Visible && c.FormattedValue?.ToString()?.Contains(text, StringComparison.OrdinalIgnoreCase) == true);
-            binding.ResumeBinding();
+            filterText = text.Trim();
+            ApplyFilter();
         }
 
-        /// <summary>A DataView filter: any visible column, converted to text, contains the search text.</summary>
-        internal static string BuildRowFilter(DataTable table, string text)
+        private void ApplyFilter()
         {
-            string escaped = text.Replace("'", "''").Replace("[", "[[]").Replace("*", "[*]").Replace("%", "[%]");
-            var parts = table.Columns.Cast<DataColumn>()
-                .Select(c => $"CONVERT([{c.ColumnName.Replace("]", "\\]")}], 'System.String') LIKE '%{escaped}%'");
-            return string.Join(" OR ", parts);
+            if (applyingFilter || DataSource == null || BindingContext == null)
+                return;
+            applyingFilter = true;
+            var binding = (CurrencyManager)BindingContext[DataSource];
+            try
+            {
+                ClearCurrent(); // the current row cannot be hidden
+                binding.SuspendBinding();
+                foreach (DataGridViewRow row in Rows)
+                    row.Visible = filterText.Length == 0 || row.Cells.Cast<DataGridViewCell>()
+                        .Any(c => c.OwningColumn!.Visible && Matches(c.FormattedValue?.ToString(), c.Value is decimal, filterText));
+            }
+            finally
+            {
+                binding.ResumeBinding();
+                ClearCurrent();
+                applyingFilter = false;
+            }
+        }
+
+        /// <summary>Case-insensitive "contains"; amounts also match without their thousands separators.</summary>
+        internal static bool Matches(string? shown, bool isMoney, string text) =>
+            shown != null && (shown.Contains(text, StringComparison.OrdinalIgnoreCase)
+                || isMoney && shown.Replace(",", "").Contains(text));
+
+        private void ClearCurrent()
+        {
+            CurrentCell = null;
+            ClearSelection();
         }
 
         protected override void OnCellFormatting(DataGridViewCellFormattingEventArgs e)
@@ -90,11 +92,14 @@ namespace PAMS.environment
         protected override void OnDataBindingComplete(DataGridViewBindingCompleteEventArgs e)
         {
             base.OnDataBindingComplete(e);
-            CurrentCell = null; // nothing selected until the user picks a row
-            ClearSelection();
+            if (applyingFilter)
+                return;
+            ClearCurrent(); // nothing selected until the user picks a row
             foreach (DataGridViewColumn c in Columns)
                 if (c.ValueType == typeof(decimal))
                     c.DefaultCellStyle.Font = Theme.Semibold(10f);
+            if (filterText.Length > 0)
+                ApplyFilter(); // reloading or sorting shows every row again
         }
     }
 }

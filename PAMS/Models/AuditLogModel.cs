@@ -23,10 +23,7 @@ namespace PAMS.Models
                 ("@to", DateTime.SpecifyKind(to.Date.AddDays(1), DateTimeKind.Local).ToUniversalTime()),
                 ("@table", table));
 
-            if (entries != null)
-                foreach (DataRow row in entries.Rows)
-                    row["At"] = DateTime.SpecifyKind((DateTime)row["At"], DateTimeKind.Utc).ToLocalTime();
-            return entries;
+            return DB.ToLocalTime(entries, "At");
         }
     }
 }

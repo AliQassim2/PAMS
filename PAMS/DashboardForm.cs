@@ -29,7 +29,7 @@ namespace PAMS
             Size = new Size(1160, 660);
             Font = Theme.Body;
             BackColor = Theme.Background;
-            cards.FlowDirection = FlowDirection.RightToLeft;
+            cards.FlowDirection = FlowDirection.LeftToRight;
             cards.BackColor = Theme.Background;
 
             Theme.StyleGrid(grid);

@@ -66,6 +66,16 @@ namespace PAMS.environment
             }
         }
 
+        /// <summary>The database stores times in UTC (the server may run in another time zone, e.g. Docker); show them in this PC's time.</summary>
+        public static DataTable? ToLocalTime(DataTable? table, string column)
+        {
+            if (table?.Columns.Contains(column) == true)
+                foreach (DataRow row in table.Rows)
+                    if (row[column] is DateTime utc)
+                        row[column] = DateTime.SpecifyKind(utc, DateTimeKind.Utc).ToLocalTime();
+            return table;
+        }
+
         public static DataTable? LoadData(string query, params (string Name, object? Value)[] parameters)
         {
             try

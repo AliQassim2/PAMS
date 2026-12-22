@@ -37,7 +37,7 @@ namespace PAMS
                 MessageBox.Show("لا يوجد  مشاريع مسجلة في النظام", "خطا في البيانات", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            List<string> labels = new List<string>() { "تاريخ الموصل", "المبلغ", "الملاحضات", "المشروع" };
+            List<string> labels = new List<string>() { "تاريخ السند", "المبلغ", "الملاحظات", "المشروع" };
             Add_Edit Add = new Add_Edit("ReceiptVouchers", labels, [], string.Empty);
 
             Add.ShowDialog();
@@ -56,7 +56,7 @@ namespace PAMS
                 MessageBox.Show("لا يوجد جهات مشاريع مسجلة في النظام", "خطا في البيانات", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            List<string> labels = new List<string>() { "تاريخ الموصل", "المبلغ", "الملاحضات", "المشروع" };
+            List<string> labels = new List<string>() { "تاريخ السند", "المبلغ", "الملاحظات", "المشروع" };
             string id = grid.SelectedValue("id").ToString();
             string date = grid.SelectedValue("Date").ToString();
             string amount = grid.SelectedValue("Amount").ToString();

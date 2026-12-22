@@ -90,6 +90,8 @@ namespace PAMS.environment
                     break;
                 case DateTimePicker d:
                     d.Font = Body;
+                    d.Format = DateTimePickerFormat.Custom;
+                    d.CustomFormat = "yyyy/MM/dd"; // same as the tables, whatever the Windows region is
                     break;
                 case CheckBox ch:
                     ch.Font = Body;
@@ -271,7 +273,6 @@ namespace PAMS.environment
                 var glyph = new Label { Text = "\uE721", Font = new Font(IconFont, 10f), ForeColor = Muted, BackColor = Color.Transparent, Bounds = new Rectangle(8, 0, 24, toolbarHeight), TextAlign = ContentAlignment.MiddleCenter };
                 frame.Controls.AddRange([search, glyph]);
                 search.TextChanged += (_, _) => table.Filter(search.Text);
-                table.SearchBox = search;
             }
         }
 

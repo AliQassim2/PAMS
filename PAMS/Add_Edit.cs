@@ -34,6 +34,8 @@ namespace PAMS
             }
             InitializeComponent();
             Theme.Apply(this);
+            dateTimePicker1.Value = DateTime.Today; // the designer had a fixed 2025 date
+            numericUpDown1.ThousandsSeparator = true;
 
             labels.AddRange(label1, label2, label3, label4, label5);
             textBoxes.AddRange(textBox1, textBox2, textBox3, textBox4, textBox5);
@@ -159,6 +161,7 @@ namespace PAMS
 
         private void Users()
         {
+            textBox3.UseSystemPasswordChar = true;
             textBox4.Visible = false;
             comboBox1.Location = textBox4.Location;
             comboBox1.Size = textBox4.Size;
