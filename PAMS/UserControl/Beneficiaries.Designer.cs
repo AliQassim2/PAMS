@@ -32,10 +32,8 @@
             button2 = new Button();
             button1 = new Button();
             checkBox1 = new CheckBox();
-            gridControl1 = new DevExpress.XtraGrid.GridControl();
-            gridView1 = new DevExpress.XtraGrid.Views.Grid.GridView();
-            ((System.ComponentModel.ISupportInitialize)gridControl1).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)gridView1).BeginInit();
+            grid = new PAMS.environment.PamsGrid();
+            ((System.ComponentModel.ISupportInitialize)grid).BeginInit();
             SuspendLayout();
             // 
             // button3
@@ -79,34 +77,25 @@
             checkBox1.UseVisualStyleBackColor = true;
             checkBox1.CheckedChanged += checkBox1_CheckedChanged;
             // 
-            // gridControl1
+            // grid
             // 
-            gridControl1.Location = new Point(0, 141);
-            gridControl1.MainView = gridView1;
-            gridControl1.Name = "gridControl1";
-            gridControl1.Size = new Size(1001, 666);
-            gridControl1.TabIndex = 11;
-            gridControl1.ViewCollection.AddRange(new DevExpress.XtraGrid.Views.Base.BaseView[] { gridView1 });
-            // 
-            // gridView1
-            // 
-            gridView1.GridControl = gridControl1;
-            gridView1.Name = "gridView1";
-            gridView1.OptionsView.ShowGroupPanel = false;
+            grid.Location = new Point(0, 141);
+            grid.Name = "grid";
+            grid.Size = new Size(1001, 666);
+            grid.TabIndex = 11;
             // 
             // Beneficiaries
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            Controls.Add(gridControl1);
+            Controls.Add(grid);
             Controls.Add(checkBox1);
             Controls.Add(button3);
             Controls.Add(button2);
             Controls.Add(button1);
             Name = "Beneficiaries";
             Size = new Size(1004, 810);
-            ((System.ComponentModel.ISupportInitialize)gridControl1).EndInit();
-            ((System.ComponentModel.ISupportInitialize)gridView1).EndInit();
+            ((System.ComponentModel.ISupportInitialize)grid).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -116,7 +105,6 @@
         private Button button2;
         private Button button1;
         private CheckBox checkBox1;
-        private DevExpress.XtraGrid.GridControl gridControl1;
-        private DevExpress.XtraGrid.Views.Grid.GridView gridView1;
+        private PAMS.environment.PamsGrid grid;
     }
 }

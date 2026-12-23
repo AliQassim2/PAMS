@@ -19,18 +19,15 @@ namespace PAMS.Models
         }
         public static bool AddExecutor(string name)
         {
-            string query = $"INSERT INTO [Executors] (Name) VALUES ('{name}')";
-            return DB.Execute(query);
+            return DB.Execute("INSERT INTO [Executors] (Name) VALUES (@name)", ("@name", name));
         }
         public static bool UpdateExecutor(string id, string name)
         {
-            string query = $"UPDATE [Executors] SET Name = '{name}' WHERE id = '{id}'";
-            return DB.Execute(query);
+            return DB.Execute("UPDATE [Executors] SET Name = @name WHERE id = @id", ("@name", name), ("@id", id));
         }
         public static bool DeleteExecutor(string id)
         {
-            string query = $"DELETE FROM [Executors] WHERE id = '{id}'";
-            return DB.Execute(query);
+            return DB.Execute("DELETE FROM [Executors] WHERE id = @id", ("@id", id));
         }
     }
 }

@@ -7,30 +7,41 @@ namespace PAMS.environment
 {
     internal static class schemaDB
     {
+        public const string DefaultAdminPassword = "admin";
+
         private static readonly string scriptPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "schema.sql");
-        private static readonly string serverName = AppConfig.ServerName;
         private static readonly string dbName = AppConfig.DatabaseName;
+
+        // The database name comes from config: escape ] so it is always one bracketed identifier.
+        private static string QuotedDbName => "[" + dbName.Replace("]", "]]") + "]";
+
         public static void InitializeDatabase()
         {
             if (!DatabaseExists())
             {
+                // Check before CREATE DATABASE: otherwise a missing script leaves an empty DB behind
+                // and the next launch skips setup because the DB "exists".
+                if (!File.Exists(scriptPath))
+                {
+                    MessageBox.Show($"Database '{dbName}' does not exist and the schema script was not found:\n{scriptPath}",
+                        "Database Setup Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    Environment.Exit(1);
+                }
                 CreateDatabase();
+                AlterCollation(); // before the script, so new text columns get the Arabic collation
                 ExecuteSqlScript();
-                AlterCollation();
                 AddAdmin();
             }
         }
 
-
         public static bool DatabaseExists()
         {
-            string connectionString = $@"Data Source={serverName};Initial Catalog=master;Integrated Security=True;TrustServerCertificate=True";
-            using (SqlConnection conn = new SqlConnection(connectionString))
+            using (SqlConnection conn = new SqlConnection(AppConfig.MasterConnectionString))
             {
                 conn.Open();
-                string query = $"SELECT COUNT(*) FROM sys.databases WHERE name = '{dbName}'";
-                using (SqlCommand cmd = new SqlCommand(query, conn))
+                using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM sys.databases WHERE name = @name", conn))
                 {
+                    cmd.Parameters.AddWithValue("@name", dbName);
                     int count = (int)cmd.ExecuteScalar();
                     return count > 0;
                 }
@@ -39,29 +50,26 @@ namespace PAMS.environment
 
         public static void CreateDatabase()
         {
-            string connectionString = $@"Data Source={serverName};Initial Catalog=master;Integrated Security=True;TrustServerCertificate=True";
-            using (SqlConnection conn = new SqlConnection(connectionString))
+            using (SqlConnection conn = new SqlConnection(AppConfig.MasterConnectionString))
             {
                 conn.Open();
-                string sql = $"CREATE DATABASE [{dbName}]";
-                using (SqlCommand cmd = new SqlCommand(sql, conn))
+                using (SqlCommand cmd = new SqlCommand($"CREATE DATABASE {QuotedDbName}", conn))
                 {
                     cmd.ExecuteNonQuery();
                 }
             }
         }
+
         public static void AlterCollation()
         {
-            string connectionString = $@"Data Source={serverName};Initial Catalog=master;Integrated Security=True;TrustServerCertificate=True";
-
-            using (SqlConnection conn = new SqlConnection(connectionString))
+            using (SqlConnection conn = new SqlConnection(AppConfig.MasterConnectionString))
             {
                 conn.Open();
 
                 string sql = $@"
-ALTER DATABASE [{dbName}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-ALTER DATABASE [{dbName}] COLLATE Arabic_100_CS_AI;
-ALTER DATABASE [{dbName}] SET MULTI_USER;
+ALTER DATABASE {QuotedDbName} SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+ALTER DATABASE {QuotedDbName} COLLATE Arabic_100_CS_AI;
+ALTER DATABASE {QuotedDbName} SET MULTI_USER;
 ";
 
                 using (SqlCommand cmd = new SqlCommand(sql, conn))
@@ -73,13 +81,12 @@ ALTER DATABASE [{dbName}] SET MULTI_USER;
 
         public static void ExecuteSqlScript()
         {
-            string connectionString = $@"Data Source={serverName};Initial Catalog={dbName};Integrated Security=True;TrustServerCertificate=True";
             string script = File.ReadAllText(scriptPath);
 
             // Split by GO
             var commands = Regex.Split(script, @"^\s*GO\s*$", RegexOptions.Multiline | RegexOptions.IgnoreCase);
 
-            using (SqlConnection conn = new SqlConnection(connectionString))
+            using (SqlConnection conn = new SqlConnection(AppConfig.ConnectionString))
             {
                 conn.Open();
                 foreach (string command in commands)
@@ -95,16 +102,17 @@ ALTER DATABASE [{dbName}] SET MULTI_USER;
                 }
             }
         }
+
         public static void AddAdmin()
         {
+            // Default first-run account (admin / admin). Login forces a password change while it is still the default.
             UserModel.AddUser(
                 name: "Admin",
                 username: "admin",
-                password: "admin",
+                password: DefaultAdminPassword,
                 type: "0",
                 whoAdded: null
             );
         }
-
     }
 }

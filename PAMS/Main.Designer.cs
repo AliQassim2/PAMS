@@ -29,13 +29,16 @@
         private void InitializeComponent()
         {
             panel1 = new Panel();
-            labelacc = new Label();
+            labelacc = new PAMS.environment.NavItem();
             Title = new Label();
-            label_report = new Label();
-            label_RV = new Label();
-            label_ben_ex = new Label();
-            label_PV = new Label();
-            label_pro = new Label();
+            label_report = new PAMS.environment.NavItem();
+            label_RV = new PAMS.environment.NavItem();
+            label_ben_ex = new PAMS.environment.NavItem();
+            label_PV = new PAMS.environment.NavItem();
+            label_pro = new PAMS.environment.NavItem();
+            label_dashboard = new PAMS.environment.NavItem();
+            label_audit = new PAMS.environment.NavItem();
+            label_backup = new PAMS.environment.NavItem();
             beneficiaries1 = new Beneficiaries();
             Payment = new PaymentVouchers();
             Report = new Reports();
@@ -55,6 +58,9 @@
             panel1.Controls.Add(label_ben_ex);
             panel1.Controls.Add(label_PV);
             panel1.Controls.Add(label_pro);
+            panel1.Controls.Add(label_dashboard);
+            panel1.Controls.Add(label_audit);
+            panel1.Controls.Add(label_backup);
             panel1.Location = new Point(1022, 3);
             panel1.Name = "panel1";
             panel1.Size = new Size(350, 810);
@@ -65,10 +71,10 @@
             labelacc.Anchor = AnchorStyles.None;
             labelacc.BackColor = SystemColors.ActiveCaption;
             labelacc.Font = new Font("Times New Roman", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            labelacc.Location = new Point(19, 695);
+            labelacc.Location = new Point(19, 556);
             labelacc.Name = "labelacc";
             labelacc.RightToLeft = RightToLeft.Yes;
-            labelacc.Size = new Size(313, 89);
+            labelacc.Size = new Size(313, 64);
             labelacc.TabIndex = 7;
             labelacc.Text = "الحسابات";
             labelacc.TextAlign = ContentAlignment.MiddleCenter;
@@ -90,10 +96,10 @@
             label_report.Anchor = AnchorStyles.None;
             label_report.BackColor = SystemColors.ActiveCaption;
             label_report.Font = new Font("Times New Roman", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label_report.Location = new Point(19, 577);
+            label_report.Location = new Point(19, 480);
             label_report.Name = "label_report";
             label_report.RightToLeft = RightToLeft.Yes;
-            label_report.Size = new Size(313, 89);
+            label_report.Size = new Size(313, 64);
             label_report.TabIndex = 4;
             label_report.Text = "التقرير";
             label_report.TextAlign = ContentAlignment.MiddleCenter;
@@ -103,9 +109,9 @@
             // 
             label_RV.BackColor = SystemColors.ActiveCaption;
             label_RV.Font = new Font("Times New Roman", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label_RV.Location = new Point(19, 464);
+            label_RV.Location = new Point(19, 404);
             label_RV.Name = "label_RV";
-            label_RV.Size = new Size(313, 89);
+            label_RV.Size = new Size(313, 64);
             label_RV.TabIndex = 3;
             label_RV.Text = "سندات القبض";
             label_RV.TextAlign = ContentAlignment.MiddleCenter;
@@ -115,9 +121,9 @@
             // 
             label_ben_ex.BackColor = SystemColors.ActiveCaption;
             label_ben_ex.Font = new Font("Times New Roman", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label_ben_ex.Location = new Point(19, 232);
+            label_ben_ex.Location = new Point(19, 252);
             label_ben_ex.Name = "label_ben_ex";
-            label_ben_ex.Size = new Size(313, 89);
+            label_ben_ex.Size = new Size(313, 64);
             label_ben_ex.TabIndex = 2;
             label_ben_ex.Text = "الجهات المستفيدة و منفذة";
             label_ben_ex.TextAlign = ContentAlignment.MiddleCenter;
@@ -127,9 +133,9 @@
             // 
             label_PV.BackColor = SystemColors.ActiveCaption;
             label_PV.Font = new Font("Times New Roman", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label_PV.Location = new Point(19, 348);
+            label_PV.Location = new Point(19, 328);
             label_PV.Name = "label_PV";
-            label_PV.Size = new Size(313, 89);
+            label_PV.Size = new Size(313, 64);
             label_PV.TabIndex = 1;
             label_PV.Text = "سندات الصرف";
             label_PV.TextAlign = ContentAlignment.MiddleCenter;
@@ -139,13 +145,49 @@
             // 
             label_pro.BackColor = SystemColors.ActiveCaption;
             label_pro.Font = new Font("Times New Roman", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label_pro.Location = new Point(19, 120);
+            label_pro.Location = new Point(19, 176);
             label_pro.Name = "label_pro";
-            label_pro.Size = new Size(313, 89);
+            label_pro.Size = new Size(313, 64);
             label_pro.TabIndex = 0;
             label_pro.Text = "المشاريع";
             label_pro.TextAlign = ContentAlignment.MiddleCenter;
             label_pro.Click += label_pro_Click;
+            // 
+            // label_dashboard
+            // 
+            label_dashboard.BackColor = SystemColors.ActiveCaption;
+            label_dashboard.Font = new Font("Times New Roman", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label_dashboard.Location = new Point(19, 100);
+            label_dashboard.Name = "label_dashboard";
+            label_dashboard.Size = new Size(313, 64);
+            label_dashboard.TabIndex = 8;
+            label_dashboard.Text = "لوحة المعلومات";
+            label_dashboard.TextAlign = ContentAlignment.MiddleCenter;
+            label_dashboard.Click += label_dashboard_Click;
+            // 
+            // label_audit
+            // 
+            label_audit.BackColor = SystemColors.ActiveCaption;
+            label_audit.Font = new Font("Times New Roman", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label_audit.Location = new Point(19, 632);
+            label_audit.Name = "label_audit";
+            label_audit.Size = new Size(313, 64);
+            label_audit.TabIndex = 9;
+            label_audit.Text = "سجل التدقيق";
+            label_audit.TextAlign = ContentAlignment.MiddleCenter;
+            label_audit.Click += label_audit_Click;
+            // 
+            // label_backup
+            // 
+            label_backup.BackColor = SystemColors.ActiveCaption;
+            label_backup.Font = new Font("Times New Roman", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label_backup.Location = new Point(19, 708);
+            label_backup.Name = "label_backup";
+            label_backup.Size = new Size(313, 64);
+            label_backup.TabIndex = 10;
+            label_backup.Text = "نسخة احتياطية";
+            label_backup.TextAlign = ContentAlignment.MiddleCenter;
+            label_backup.Click += label_backup_Click;
             // 
             // beneficiaries1
             // 
@@ -211,11 +253,14 @@
         #endregion
 
         private Panel panel1;
-        private Label label_report;
-        private Label label_RV;
-        private Label label_ben_ex;
-        private Label label_PV;
-        private Label label_pro;
+        private PAMS.environment.NavItem label_report;
+        private PAMS.environment.NavItem label_RV;
+        private PAMS.environment.NavItem label_ben_ex;
+        private PAMS.environment.NavItem label_PV;
+        private PAMS.environment.NavItem label_pro;
+        private PAMS.environment.NavItem label_dashboard;
+        private PAMS.environment.NavItem label_audit;
+        private PAMS.environment.NavItem label_backup;
         private Projects userControl11;
         private Beneficiaries beneficiaries1;
         private PaymentVouchers Payment;
@@ -223,7 +268,7 @@
         private Projects projects1;
         private ReceiptVouchers receiptVouchers1;
         private Label Title;
-        private Label labelacc;
+        private PAMS.environment.NavItem labelacc;
         private Account account1;
     }
 }

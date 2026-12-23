@@ -1,5 +1,6 @@
 ﻿using PAMS.environment;
 using System.Data;
+using System.Globalization;
 
 namespace PAMS.Models
 {
@@ -18,17 +19,13 @@ namespace PAMS.Models
             string query = "";
             if (type == 0)
             {
-                query=@$"
-                    DECLARE @fromdate DATE = '{fromdate}';
-                    DECLARE @todate DATE = '{todate}';
+                query = @"
                     SELECT p.Name,t.[Totle amount] FROM Project as p
                         join ReceiptVouchersTotle(@fromdate, @todate) as t on p.ID= t.ProjectID";
             }
             else if(type == 1)
             {
-                query = @$"
-                    DECLARE @fromdate DATE = '{fromdate}';
-                    DECLARE @todate DATE = '{todate}';
+                query = @"
                     DECLARE @type TINYINT = 0;
                     SELECT p.Name,t.[Totle amount] FROM Project as p 
                         join dbo.PaymentVouchersTotle(@fromdate, @todate, @type) as t   on t.ID = p.ID;
@@ -36,24 +33,22 @@ namespace PAMS.Models
             }
             else if (type == -1)
             {
-                query = @$"
-                    DECLARE @fromdate DATE = '{fromdate}';
-                    DECLARE @todate DATE = '{todate}';
+                query = @"
                     DECLARE @type TINYINT = 1;
-                    SELECT e.name,t.[Totle amount] FROM Executors as e 
+                    SELECT e.Name,t.[Totle amount] FROM Executors as e 
 	                    join dbo.PaymentVouchersTotle(@fromdate, @todate, @type) as t   on t.ID = e.id;
                 ";
             }
             else
             {
-                query = @$"
-                    DECLARE @fromdate DATE = '{fromdate}';
-                    DECLARE @todate DATE = '{todate}';
+                query = @"
                     select Name,[Totle amount] from Beneficiaries as b 
 	                    join ProjectTotle(@fromdate,@todate) as t on t.BeneficiaryID=b.id
                 ";
             }
-            DataTable data = DB.LoadData(query);
+            DataTable data = DB.LoadData(query,
+                ("@fromdate", DateTime.ParseExact(fromdate, "yyyy-MM-dd", CultureInfo.InvariantCulture).Date),
+                ("@todate", DateTime.ParseExact(todate, "yyyy-MM-dd", CultureInfo.InvariantCulture).Date));
             
             return data;
             

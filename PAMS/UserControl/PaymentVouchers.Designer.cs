@@ -29,12 +29,11 @@
         private void InitializeComponent()
         {
             button3 = new Button();
+            buttonPrint = new Button();
             button2 = new Button();
             button1 = new Button();
-            gridControl1 = new DevExpress.XtraGrid.GridControl();
-            gridView1 = new DevExpress.XtraGrid.Views.Grid.GridView();
-            ((System.ComponentModel.ISupportInitialize)gridControl1).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)gridView1).BeginInit();
+            grid = new PAMS.environment.PamsGrid();
+            ((System.ComponentModel.ISupportInitialize)grid).BeginInit();
             SuspendLayout();
             // 
             // button3
@@ -46,6 +45,16 @@
             button3.Text = "حذف";
             button3.UseVisualStyleBackColor = true;
             button3.Click += button3_Click;
+            // 
+            // buttonPrint
+            // 
+            buttonPrint.Location = new Point(591, 29);
+            buttonPrint.Name = "buttonPrint";
+            buttonPrint.Size = new Size(75, 23);
+            buttonPrint.TabIndex = 9;
+            buttonPrint.Text = "طباعة";
+            buttonPrint.UseVisualStyleBackColor = true;
+            buttonPrint.Click += buttonPrint_Click;
             // 
             // button2
             // 
@@ -67,40 +76,33 @@
             button1.UseVisualStyleBackColor = true;
             button1.Click += button1_Click;
             // 
-            // gridControl1
+            // grid
             // 
-            gridControl1.Location = new Point(3, 122);
-            gridControl1.MainView = gridView1;
-            gridControl1.Name = "gridControl1";
-            gridControl1.Size = new Size(998, 688);
-            gridControl1.TabIndex = 9;
-            gridControl1.ViewCollection.AddRange(new DevExpress.XtraGrid.Views.Base.BaseView[] { gridView1 });
-            // 
-            // gridView1
-            // 
-            gridView1.GridControl = gridControl1;
-            gridView1.Name = "gridView1";
+            grid.Location = new Point(3, 122);
+            grid.Name = "grid";
+            grid.Size = new Size(998, 688);
+            grid.TabIndex = 9;
             // 
             // PaymentVouchers
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            Controls.Add(gridControl1);
+            Controls.Add(grid);
             Controls.Add(button3);
+            Controls.Add(buttonPrint);
             Controls.Add(button2);
             Controls.Add(button1);
             Name = "PaymentVouchers";
             Size = new Size(1004, 810);
-            ((System.ComponentModel.ISupportInitialize)gridControl1).EndInit();
-            ((System.ComponentModel.ISupportInitialize)gridView1).EndInit();
+            ((System.ComponentModel.ISupportInitialize)grid).EndInit();
             ResumeLayout(false);
         }
 
         #endregion
         private Button button3;
+        private Button buttonPrint;
         private Button button2;
         private Button button1;
-        private DevExpress.XtraGrid.GridControl gridControl1;
-        private DevExpress.XtraGrid.Views.Grid.GridView gridView1;
+        private PAMS.environment.PamsGrid grid;
     }
 }

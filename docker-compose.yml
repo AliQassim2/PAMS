@@ -1,0 +1,24 @@
+# Local SQL Server for development and demos.
+#   1. copy .env.example to .env and set MSSQL_SA_PASSWORD
+#   2. docker compose up -d
+#   3. set PAMS_CONNECTION_STRING (see README) and run the app; it creates the database on first start
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: pams-sql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?set MSSQL_SA_PASSWORD in .env}
+    ports:
+      - "${MSSQL_PORT:-14333}:1433"
+    volumes:
+      - pams-sql-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  pams-sql-data:
